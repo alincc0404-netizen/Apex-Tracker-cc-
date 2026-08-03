@@ -1,19 +1,19 @@
 # 实施状态
 
-更新时间：未开始
+更新时间：2026-08-03
 
 ## 当前状态
 
-- 当前阶段：未开始
-- 当前分支：待确认
-- 总体状态：NOT_STARTED
-- 下一步：运行 `/apex-build`
+- 当前阶段：0（Provider Spike）
+- 当前分支：feat/v1-initial-build
+- 总体状态：IN_PROGRESS
+- 下一步：调研并验证 Apex 数据 Provider，生成 docs/provider/ 文档
 
 ## 阶段清单
 
 | 阶段 | 内容 | 状态 | Commit | 主要阻断 |
 |---|---|---|---|---|
-| 0 | 计划与 Provider Spike | NOT_STARTED | — | — |
+| 0 | 计划与 Provider Spike | IN_PROGRESS | — | 需真实 API Key 验证 |
 | 1 | Monorepo 与基础设施 | NOT_STARTED | — | — |
 | 2 | 设计系统与 Mock 数据 | NOT_STARTED | — | — |
 | 3 | 公共前端 | NOT_STARTED | — | — |
@@ -23,13 +23,7 @@
 | 7 | Electron 客户端 | NOT_STARTED | — | — |
 | 8 | 测试、部署与验收 | NOT_STARTED | — | — |
 
-允许状态：
-
-- `NOT_STARTED`
-- `IN_PROGRESS`
-- `BLOCKED_EXTERNAL`
-- `PARTIAL`
-- `DONE`
+允许状态：`NOT_STARTED` / `IN_PROGRESS` / `BLOCKED_EXTERNAL` / `PARTIAL` / `DONE`
 
 ## 最近质量门禁
 
@@ -42,7 +36,7 @@
 
 ## 当前外部阻断
 
-无。
+无（Provider Spike 结论待定）。
 
 ## 下一会话恢复说明
 

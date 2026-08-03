@@ -1,0 +1,22 @@
+
+# Secrets and local Claude configuration
+.env
+.env.local
+.env.production
+.env.development.local
+.env.test.local
+CLAUDE.local.md
+.claude/settings.local.json
+
+# Dependencies and generated files
+node_modules/
+.nuxt/
+.output/
+dist/
+coverage/
+playwright-report/
+test-results/
+
+# OS/editor
+.DS_Store
+Thumbs.db

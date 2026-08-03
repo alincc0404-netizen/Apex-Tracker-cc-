@@ -1,0 +1,13 @@
+{
+  "name": "apex-friends-tracker-claude-code-starter",
+  "version": "1.0.0",
+  "generated_at": "2026-08-03",
+  "primary_agent": "Claude Code",
+  "entrypoints": [
+    "README-CLAUDE-CODE.md",
+    "CLAUDE.md",
+    ".claude/skills/apex-build/SKILL.md",
+    ".claude/skills/apex-resume/SKILL.md",
+    ".claude/skills/apex-verify/SKILL.md"
+  ]
+}

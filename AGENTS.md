@@ -1,8 +1,10 @@
-# AGENTS.md
+# ApexTracker Agent Instructions
 
 ## 工作目标
 
-在现有应用基础上完成 `ApexTracker v1.1.0` 前端重构，并遵守：
+当前功能分支用于完成 ApexTracker v1.2.0 后台 UI 重构与玩家管理修复。实际应用目录是 `apex tracker/`。
+
+需求依据：
 
 - `docs/prd.md`
 - `docs/project-handoff.md`
@@ -10,137 +12,60 @@
 - `docs/ui/design-system.md`
 - `docs/ui/component-inventory.md`
 - `docs/ui/page-specs/`
-- `docs/ui/golden/`
 - `_codex_input/PRD-ApexTracker-Frontend-Refactor-v1.0.0.md`
-- `_codex_input/material-pack/README.md`
-- `_codex_input/material-pack/ASSET_LICENSE_NOTICE.md`
+- `_codex_input/PRD-ApexTracker-Admin-UI-and-Management-Fixes-v1.0.0.md`
 
-冲突优先级：`decision-log > prd > project-handoff > page-specs > golden images`。
+冲突优先级：`decision-log > prd > project-handoff > page-specs > PRD > golden images`。
 
-## 工作方式
+## 工作边界
 
-1. 先阅读全部需求文件。
-2. 先写实施计划，再写代码。
-3. 先完成 Provider Spike。
-4. 不得假设第三方接口可用。
-5. 没有密钥时使用 Fixture/Mock 继续开发。
-6. 每个阶段完成后运行检查并单独提交。
-7. 不直接推送 `main`。
-8. 不停留在空壳、伪代码或静态截图。
+- 不在 `main` 上开发。
+- 不自动 push、创建 PR、合并或修改 `main`。
+- 每个 P0-P4 阶段单独提交。
+- v1.2.0 复用前台 v1.1.0 的设计 Token，不引入第二套 UI 框架。
+- 保留现有 Provider Adapter、轮询算法、SQLite、diff 算法和公共 API 兼容性。
+- 先修玩家编辑、删除、真实同步和错误回滚，再重构后台 UI。
+- 不提交 `.env`、SQLite 数据库、真实 UID、API Key、Cookie、测试账号、`_codex_input/` 或临时文件。
 
-## 当前技术栈
+## 技术与数据规则
 
-- npm（应用根目录为 `apex tracker/`）
-- Nuxt 3 / Vue 3 / TypeScript strict
-- Node.js >= 22.13
-- SQLite（`node:sqlite`）
-- Provider Adapter + 轮询服务
-- Vitest / Playwright
-- 现有后台登录、玩家管理、卡片模板和公共 API
-
-## 架构
-
-- 模块化单体，不拆微服务。
-- 第三方响应只能进入 Provider Adapter。
-- 页面不得解析第三方 JSON。
-- 前端只消费标准化 DTO。
-- Fixture Provider 与真实 Provider 使用相同接口。
-- 原始响应与标准化数据分离。
+- Node.js >= 22.13，使用 npm；应用根目录为 `apex tracker/`。
+- 使用 Nuxt 3、Vue 3、TypeScript strict、SQLite `node:sqlite`、Vitest、Playwright。
+- 第三方响应只能进入 Provider Adapter；页面只消费标准化 DTO，不解析第三方 JSON。
+- Fixture Provider 与真实 Provider 使用相同接口；生产手动同步必须调用真实 Provider Adapter，不得伪造 success。
 - UTC 入库，浏览器本地时间展示。
+- 缺失值显示 `--`，不能当作 0；同步失败不能覆盖最近成功快照。
+- 公共 DTO 不得返回完整 UID、EA ID、Provider Player ID、API Key、Collector Token、原始响应或管理员信息。
+- `rank`、`rp`、最近英雄来自最新快照，只读，不可由后台资料编辑写入。
+- 编辑显示名不得改变稳定 slug。
+- 停用与删除不同；删除必须使用单个 SQLite 事务清理 `generated_cards`、`estimated_stat_changes`、`player_snapshots`、`players`，失败完整回滚。
+- 测试必须使用独立临时 `DATA_DIR` 或 fixture，禁止使用生产数据库。
 
-## 前端
+## 视觉与浏览器验收
 
-- 五张图片仅作为视觉和布局参考。
-- 禁止把图片设置为网页背景。
-- 禁止大面积绝对定位拼图。
-- 禁止逐页重复颜色、边框和间距。
-- 所有主面板使用公共 `TechPanel`。
-- 所有颜色使用设计 Token。
-- 使用原创 Logo 和装饰，不直接复制官方 UI。
-- 第一阶段使用 Mock Repository。
-- 静态前端验收后再接真实 API。
-- 英雄图片仅接入 `webp/`、`thumbs/` 和占位图；不得复制素材包 `original/`。
-- 页面组件只消费公共 DTO，不解析第三方响应。
-- 公共 API 字段保持向后兼容；除英雄别名/种子和必要的模式兼容修复外不修改后端业务行为。
+- 后台复用前台 `assets/styles/design-tokens.css` 中的统一 Token。
+- 960px 以下使用移动管理卡、抽屉和对话框，不依赖超宽表格。
+- 必须实际启动浏览器检查后台路由和公共页面，不只审查代码。
+- 必须保存并检查 `1440x900`、`1024x768`、`768x1024`、`390x844` 四档截图；前台既有验收尺寸也不得回归。
+- 检查 loading、empty、filter no result、error、stale、session expired、write in progress 状态。
 
-## 公共安全
+## 阶段检查
 
-公共 DTO 不得返回：
-
-- EA UID；
-- EA ID；
-- Provider Player ID；
-- API Key；
-- Collector Token；
-- 原始第三方响应；
-- 管理员信息。
-
-## 密钥
-
-- 不提交 `.env`；
-- 不在代码中写 API Key；
-- 不在日志打印 Authorization/Cookie/Token；
-- Collector Token 只存哈希；
-- 管理员密码使用 Argon2id；
-- 写操作记录审计日志。
-
-## 数据规则
-
-- 缺失值显示 `--`，不能作为 0；
-- 估算值必须标记；
-- 同步失败不能覆盖最近成功值；
-- 对局重复上传必须幂等；
-- 对局采用字段级来源合并；
-- 手工确认值优先于 API 和推断值。
-
-## 浏览器视觉验收
-
-每完成一个公共页面：
-
-1. 启动开发服务器；
-2. 打开对应路由；
-3. 截取 1672 × 941；
-4. 对照黄金案例；
-5. 列出最大视觉差异；
-6. 至少修正两轮；
-7. 保存最终截图到 `artifacts/screenshots/`；
-8. 检查 1440 × 900、1280 × 800、768 × 1024、390 × 844。
-
-禁止只审查代码而不打开浏览器。
-
-## 测试
-
-阶段结束必须运行：
+应用目录内至少运行：
 
 ```bash
 npm run lint
 npm run typecheck
 npm run test
+npm run test:integration
+npm run playwright
 npm run build
 ```
 
-页面阶段还需运行：
+阶段完成后核对 `git diff --check`、测试输出和提交内容。失败测试不得删除或绕过。
 
-```bash
-pnpm playwright test
-```
+## 安全
 
-必须覆盖：
-
-- Rank 变化计算；
-- 对局指纹和去重；
-- 字段来源优先级；
-- 数据过期；
-- 公共 DTO 脱敏；
-- Collector 权限和幂等；
-- 商店手工覆盖；
-- Loading/Empty/Error/Stale 页面状态。
-
-## Git
-
-- 使用 `feat/v1-initial-build` 或其他功能分支；
-- 当前重构使用 `feat/frontend-refactor-v1.1.0`，不得在 `main` 上工作或自动推送；
-- 每阶段单独 Commit；
-- 不删除失败测试；
-- 不提交真实 UID、密钥、Cookie、截图隐私内容；
-- 最终生成实施报告和验收报告。
+- 不在日志输出 Authorization、Cookie、Token、API Key 或完整 UID。
+- 管理员密码使用 Argon2id。
+- 写操作需有可见成功、失败和进行中反馈；失败后以服务端状态为准。

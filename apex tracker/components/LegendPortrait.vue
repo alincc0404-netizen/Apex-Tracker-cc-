@@ -7,8 +7,9 @@ const props = withDefaults(
     legendName?: string | null
     size?: 'full' | 'thumb'
     ratio?: string
+    loading?: 'lazy' | 'eager'
   }>(),
-  { size: 'thumb', ratio: '8 / 9' }
+  { size: 'thumb', ratio: '8 / 9', loading: 'lazy' }
 )
 
 const asset = computed(() => getLegendAsset(props.legendKey ?? props.legendName))
@@ -23,5 +24,5 @@ const alt = computed(() => (slug.value ? `${name.value} · ${slug.value}` : name
 </script>
 
 <template>
-  <AssetImage :src="image" :alt="alt" :ratio="ratio" />
+  <AssetImage :src="image" :alt="alt" :ratio="ratio" :loading="loading" />
 </template>

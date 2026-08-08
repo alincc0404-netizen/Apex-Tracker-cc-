@@ -1,23 +1,21 @@
 <script setup lang="ts">
 import type { PublicChange } from '~/types/api'
 import { formatDateTime } from '~/utils/format'
+import { getQualityLabel } from '~/utils/record-confidence'
 
-defineProps<{ change: PublicChange }>()
+const props = defineProps<{ change: PublicChange }>()
+const qualityLabel = computed(() => getQualityLabel(props.change))
 </script>
 
 <template>
   <div class="change-row">
     <div class="change-avatar">
-      <LegendPortrait
-        :legend-key="change.legendKey"
-        :legend-name="change.legendNameZh"
-        ratio="1 / 1"
-      />
+      <LegendPortrait :legend-key="change.legendKey" :legend-name="change.legendNameZh" ratio="1 / 1" />
     </div>
     <div class="change-meta">
       <div class="change-title">
         <span>{{ change.legendNameZh }}</span>
-        <span class="badge">估算记录</span>
+        <span v-if="qualityLabel" class="badge badge-warn">{{ qualityLabel }}</span>
         <span class="text-secondary" style="font-size: 11px">{{ change.mode === 'Ranked' ? '排位' : '未知模式' }}</span>
       </div>
       <div class="change-stats">

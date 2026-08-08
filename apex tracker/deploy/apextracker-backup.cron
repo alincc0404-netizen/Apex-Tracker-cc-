@@ -1,0 +1,1 @@
+17 3 * * * root /opt/apex-tracker/server-backup.sh >> /var/log/apex-tracker-backup.log 2>&1

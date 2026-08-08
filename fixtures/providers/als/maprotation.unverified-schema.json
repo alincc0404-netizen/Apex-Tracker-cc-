@@ -1,0 +1,25 @@
+{
+  "_fixtureMeta": {
+    "provider": "als",
+    "endpoint": "GET https://api.mozambiquehe.re/maprotation (version 1 = BR pubs only, version 2 = all modes)",
+    "evidence": "INFERRED",
+    "source": "official docs describe return of current/next maps with start/end and remaining time per mode (BR pubs, Ranked, Arenas, Control); exact field names from historical public responses and are NOT verified with a key",
+    "auth": "REQUIRED - api key (verified: HTTP 403 without key, HTTP 404 with invalid key)",
+    "sanitized": "constructed placeholder timestamps/map names; no real data",
+    "note": "STRUCTURE IS NOT VERIFIED - obtain a free key and capture a real response before treating field names as authoritative. This file exists to unblock development and MUST be replaced by a real fixture.",
+    "verifyBeforeUse": ["battle_royale.current.map/code", "battle_royale.next.map", "remainingSecs", "ranked", "arenas", "control", "season", "predator"]
+  },
+  "battle_royale": {
+    "current": { "start": 1785862800, "end": 1785898800, "readableDate_start": "PLACEHOLDER", "readableDate_end": "PLACEHOLDER", "map": "World's Edge", "code": "WE" },
+    "next": { "start": 1785898800, "end": 1785934800, "readableDate_start": "PLACEHOLDER", "readableDate_end": "PLACEHOLDER", "map": "Storm Point", "code": "SP" },
+    "remainingSecs": "36000",
+    "remainingSecsAsString": "10:00:00",
+    "DurationInMinutes": "120",
+    "DurationInSecs": "7200"
+  },
+  "ranked": { "current": { "map": "World's Edge" }, "next": { "map": "Storm Point" } },
+  "arenas": { "current": { "map": "PLACEHOLDER" }, "next": { "map": "PLACEHOLDER" } },
+  "control": { "current": { "map": "PLACEHOLDER" }, "next": { "map": "PLACEHOLDER" } },
+  "predator": { "PC": { "rankScore": 16000, "totalMasters": 0 }, "PS4": { "rankScore": 16000, "totalMasters": 0 }, "X1": { "rankScore": 16000, "totalMasters": 0 }, "SWITCH": { "rankScore": 16000, "totalMasters": 0 } },
+  "season": { "dateStart": "PLACEHOLDER", "dateEnd": "PLACEHOLDER", "season": "PLACEHOLDER" }
+}

@@ -1,0 +1,14 @@
+{
+  "_fixtureMeta": {
+    "provider": "jumpmaster",
+    "endpoint": "GET https://api.jumpmaster.xyz/user/Stats",
+    "evidence": "VERIFIED",
+    "capturedAtUtc": "2026-08-05T08:17:30Z",
+    "auth": "none (no player/platform/key supplied)",
+    "sanitized": "no keys or player identities present",
+    "note": "user stats requires an API key; httpStatus reported by server is 404 with a JSON error body"
+  },
+  "httpStatus": 404,
+  "code": 1,
+  "error": "Player, Platform, or API Key not specified."
+}

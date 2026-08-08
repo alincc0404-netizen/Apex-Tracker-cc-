@@ -1,0 +1,16 @@
+{
+  "_fixtureMeta": {
+    "provider": "tracker",
+    "endpoint": "GET https://public-api.tracker.gg/v2/apex/standard/profile/{platform}/{identifier}",
+    "evidence": "VERIFIED",
+    "capturedAtUtc": "2026-08-05T08:16:25Z",
+    "auth": "none / invalid key",
+    "sanitized": "no keys present",
+    "note": "endpoint is live; requires TRN-Api-Key header (invalid key returns same 401 with 'Invalid authentication credentials'). A full profile fixture requires a valid key + Discord whitelisting and has NOT been captured."
+  },
+  "no_key_httpStatus": 401,
+  "no_key_body": { "message": "No API key found in request" },
+  "invalid_key_httpStatus": 401,
+  "invalid_key_body": { "message": "Invalid authentication credentials" },
+  "requiredHeader": "TRN-Api-Key"
+}

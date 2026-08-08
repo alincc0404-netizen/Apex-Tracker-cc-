@@ -1,0 +1,31 @@
+<script setup lang="ts">
+import type { PublicChange } from '~/types/api'
+import { formatDateTime } from '~/utils/format'
+
+defineProps<{ change: PublicChange }>()
+</script>
+
+<template>
+  <div class="change-row">
+    <div class="change-avatar">
+      <AssetImage :src="change.legendImage" :alt="change.legendNameZh" ratio="1 / 1" />
+    </div>
+    <div class="change-meta">
+      <div class="change-title">
+        <span>{{ change.legendNameZh }}</span>
+        <span class="badge">估算记录</span>
+        <span class="text-secondary" style="font-size: 11px">{{ change.mode === 'Ranked' ? '排位' : '未知模式' }}</span>
+      </div>
+      <div class="change-stats">
+        <span>击杀 <b class="num"><ValueText :value="change.killsDelta" missing="暂无数据" /></b></span>
+        <span>伤害 <b class="num"><ValueText :value="change.damage" missing="暂无数据" /></b></span>
+        <span>RP <b><RpDelta :value="change.rpDelta" /></b></span>
+      </div>
+    </div>
+    <div class="change-time text-secondary">{{ formatDateTime(change.detectedAt) }}</div>
+  </div>
+</template>
+
+<style scoped>
+.change-time { font-size: 11px; text-align: right; white-space: nowrap; }
+</style>

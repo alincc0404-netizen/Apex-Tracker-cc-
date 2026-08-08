@@ -1,0 +1,11 @@
+node_modules/
+.nuxt/
+.output/
+.data/
+data/
+dist/
+*.local
+.env
+/production-snapshot/
+.DS_Store
+seed/asset-paths.json

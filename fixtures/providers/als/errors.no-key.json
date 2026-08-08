@@ -1,0 +1,25 @@
+{
+  "_fixtureMeta": {
+    "provider": "als",
+    "evidence": "VERIFIED",
+    "capturedAtUtc": "2026-08-05T07:53:22Z",
+    "method": "curl https://api.mozambiquehe.re/<endpoint> without auth key",
+    "sanitized": "no keys, UIDs, or cookies present in source"
+  },
+  "maprotation_missing_key": {
+    "httpStatus": 403,
+    "body": "Error: Please provide an API Key use \"auth\" GET parameter OR \"Authorization\" header. For more info, read the doc @ https://github.com/HugoDerave/ApexLegendsAPI"
+  },
+  "news_missing_key": { "httpStatus": 403, "body": "Error: Please provide an API Key use \"auth\" GET parameter OR \"Authorization\" header. For more info, read the doc @ https://github.com/HugoDerave/ApexLegendsAPI" },
+  "servers_missing_key": { "httpStatus": 403, "body": "Error: Please provide an API Key use \"auth\" GET parameter OR \"Authorization\" header. For more info, read the doc @ https://github.com/HugoDerave/ApexLegendsAPI" },
+  "predator_missing_key": { "httpStatus": 403, "body": "Error: Please provide an API Key use \"auth\" GET parameter OR \"Authorization\" header. For more info, read the doc @ https://github.com/HugoDerave/ApexLegendsAPI" },
+  "bridge_missing_key": { "httpStatus": 200, "body": "Error: Please provide an API Key use \"auth\" GET parameter OR \"Authorization\" header. For more info, read the doc @ https://github.com/HugoDerave/ApexLegendsAPI" },
+  "bridge_invalid_key": { "httpStatus": 200, "body": "Unauthorized format" },
+  "maprotation_invalid_key": { "httpStatus": 404, "body": "Error: API key doesn't exist !" },
+  "nametouid_missing_key": { "httpStatus": 403, "body": "Error: Please provide an API Key use \"auth\" GET parameter OR \"Authorization\" header. For more info, read the doc @ https://github.com/HugoDerave/ApexLegendsAPI" },
+  "nametouid_invalid_key": { "httpStatus": 404, "body": "Error: API key doesn't exist !" },
+  "origin_missing_key": { "httpStatus": 403, "body": "Error: Please provide an API Key use \"auth\" GET parameter OR \"Authorization\" header. For more info, read the doc @ https://github.com/HugoDerave/ApexLegendsAPI" },
+  "store_disabled": { "httpStatus": 200, "body": { "Error": "This endpoint is no longer available at this time." } },
+  "shop_path_not_found": { "httpStatus": 404, "bodyType": "html" },
+  "craftablerotation_path_not_found": { "httpStatus": 404, "bodyType": "html" }
+}

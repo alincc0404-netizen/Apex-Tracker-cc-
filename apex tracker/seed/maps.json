@@ -1,0 +1,48 @@
+{
+  "updatedAt": "2026-08-07",
+  "notes": "providerNames 为 Provider(maprotation) 返回的英文名匹配键；pageTitle 为 Apex Legends Wiki 页面标题，供 seed 下载图集。中文名需对照游戏内简体中文核对。",
+  "maps": [
+    {
+      "key": "kings-canyon",
+      "providerNames": ["Kings Canyon", "Kings_Canyon"],
+      "pageTitle": "Kings Canyon",
+      "officialZhCnName": "诸王峡谷",
+      "fallbackName": "诸王峡谷"
+    },
+    {
+      "key": "worlds-edge",
+      "providerNames": ["World's Edge", "Worlds Edge", "Worlds_Edge"],
+      "pageTitle": "World's Edge",
+      "officialZhCnName": "世界尽头",
+      "fallbackName": "世界尽头"
+    },
+    {
+      "key": "olympus",
+      "providerNames": ["Olympus"],
+      "pageTitle": "Olympus",
+      "officialZhCnName": "奥林匹斯",
+      "fallbackName": "奥林匹斯"
+    },
+    {
+      "key": "storm-point",
+      "providerNames": ["Storm Point", "Storm_Point"],
+      "pageTitle": "Storm Point",
+      "officialZhCnName": "风暴点",
+      "fallbackName": "风暴点"
+    },
+    {
+      "key": "broken-moon",
+      "providerNames": ["Broken Moon", "Broken_Moon"],
+      "pageTitle": "Broken Moon",
+      "officialZhCnName": "破碎月亮",
+      "fallbackName": "破碎月亮"
+    },
+    {
+      "key": "e-district",
+      "providerNames": ["E-District", "E District", "E_District"],
+      "pageTitle": "E-District",
+      "officialZhCnName": "电力区",
+      "fallbackName": "电力区"
+    }
+  ]
+}

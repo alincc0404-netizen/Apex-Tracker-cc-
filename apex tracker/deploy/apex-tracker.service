@@ -1,0 +1,27 @@
+# ApexTracker systemd 服务（Linux VPS）
+# 安装：
+#   sudo cp apex-tracker.service /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now apex-tracker
+#
+# 假设项目部署在 /opt/apex-tracker，.env 在项目根目录（应用启动时自动加载）。
+# 服务日志：journalctl -u apex-tracker -f
+
+[Unit]
+Description=ApexTracker (Nuxt 3 服务)
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/apex-tracker
+ExecStart=/usr/bin/node /opt/apex-tracker/.output/server/index.mjs
+Restart=always
+RestartSec=3
+Environment=NODE_ENV=production
+# 如需把数据库放到独立目录（推荐，便于备份）：
+# Environment=DATA_DIR=/var/lib/apex-tracker
+# 如需改端口：
+# Environment=PORT=3000
+
+[Install]
+WantedBy=multi-user.target

@@ -18,11 +18,15 @@ const publicRoutes = [
   { name: 'card-error', path: '/cards/invalid' }
 ]
 
-test('captures the public refactor states at required viewports', async ({ page }) => {
+test('captures the public refactor states at required viewports', async ({ page, request }) => {
   mkdirSync(screenshotsRoot, { recursive: true })
+  const playersResponse = await request.get('/api/public/players')
+  const playersPayload = await playersResponse.json() as { players?: Array<{ slug: string }> }
+  const detailPath = playersPayload.players?.[0]?.slug ? `/players/${playersPayload.players[0].slug}` : '/players/missing'
+  const routes = publicRoutes.map((route) => route.name === 'player-detail' ? { ...route, path: detailPath } : route)
   for (const viewport of viewports) {
     await page.setViewportSize({ width: viewport.width, height: viewport.height })
-    for (const route of publicRoutes) {
+    for (const route of routes) {
       await page.goto(route.path)
       await page.waitForLoadState('networkidle')
       await expect(page.locator('body')).toBeVisible()

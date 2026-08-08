@@ -358,7 +358,15 @@ code, .num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; 
   .admin-table { min-width: 720px; }
 }
 
+.admin-mobile-only { display: none !important; }
+.admin-desktop-only { display: block !important; }
+
 @media (max-width: 959px) {
+  .admin-desktop-only { display: none !important; }
+  .admin-mobile-only { display: block !important; }
+  .admin-mobile-list,
+  .resource-mobile-list,
+  .player-mobile-list { display: grid !important; }
   .admin-shell { display: block; }
   .admin-topbar { position: sticky; top: 0; z-index: 70; display: flex; align-items: center; gap: 12px; min-height: var(--header-h); padding: 10px var(--apex-gutter-mobile); border-bottom: 1px solid var(--apex-border); background: color-mix(in srgb, var(--apex-bg) 92%, transparent); backdrop-filter: blur(12px); }
   .admin-sidebar { position: fixed; left: 0; top: 0; bottom: 0; width: min(290px, 86vw); height: 100dvh; transform: translateX(-102%); transition: transform .18s ease; }

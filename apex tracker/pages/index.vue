@@ -34,7 +34,7 @@ const errorMessage = computed(() => mapsError.value?.message || playersError.val
     <section class="home-hero">
       <div class="home-hero-copy">
         <p class="hero-tag">APEX LEGENDS · FRIEND TRACKER</p>
-        <h1 class="hero-title">不开游戏，也能看见<br><span class="brand-accent">朋友们的战绩变化</span></h1>
+        <h1 class="hero-title">我会一直视奸你</h1>
         <p class="hero-sub text-secondary">地图轮换、段位变化和可分享的战绩卡片，一页查看。</p>
         <div class="home-search" role="search">
           <label class="field-label" for="home-player-search">搜索玩家</label>

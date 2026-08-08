@@ -27,9 +27,10 @@ const heroOptions = computed(() => {
   const seen = new Set<string>()
   const out: { key: string; nameZh: string }[] = []
   for (const c of changes.value) {
-    if (!seen.has(c.legendKey)) {
-      seen.add(c.legendKey)
-      out.push({ key: c.legendKey, nameZh: c.legendNameZh })
+    const key = c.legendKey ?? 'unknown'
+    if (!seen.has(key)) {
+      seen.add(key)
+      out.push({ key, nameZh: c.legendNameZh })
     }
   }
   return out
@@ -73,13 +74,18 @@ const statusBadge = computed(() => {
       return null
   }
 })
+
+const playerErrorMessage = computed(() => {
+  const payload = playerError.value?.data as { message?: string } | undefined
+  return payload?.message
+})
 </script>
 
 <template>
   <div>
     <NuxtLink to="/players" class="back-link">← 返回玩家列表</NuxtLink>
 
-    <StatusBox v-if="playerError" type="error" title="玩家不存在" :message="playerError.data?.message" />
+    <StatusBox v-if="playerError" type="error" title="玩家不存在" :message="playerErrorMessage" />
 
     <template v-else>
       <!-- 概览 -->

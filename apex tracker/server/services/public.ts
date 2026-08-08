@@ -92,6 +92,10 @@ export type CardPreviewResult =
   | CardPreviewSuccess
   | { ok: false; reason: 'player-not-found' | 'invalid-range' | 'empty-range' | 'no-template' }
 
+export type CardCreateResult =
+  | { ok: true; shareId: string }
+  | { ok: false; reason: 'player-not-found' | 'invalid-range' | 'empty-range' | 'no-template' }
+
 /* ---------------- 辅助 ---------------- */
 
 function legendRef(key: string | null): { nameZh: string; image: string | null } {
@@ -275,7 +279,7 @@ export function computeCardPreview(slug: string, range: CardRangeInput): CardPre
   }
 }
 
-export function createCard(slug: string, range: CardRangeInput, templateId: string): CardPreviewResult & { shareId?: string } {
+export function createCard(slug: string, range: CardRangeInput, templateId: string): CardCreateResult {
   const preview = computeCardPreview(slug, range)
   if (!preview.ok) return preview
 

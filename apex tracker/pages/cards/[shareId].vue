@@ -53,14 +53,20 @@ async function copyLink() {
     copied.value = true
     setTimeout(() => (copied.value = false), 2000)
   } catch {
-    copied.value = url
+    copied.value = false
+    downloadError.value = '无法复制链接，请手动复制当前地址'
   }
 }
+
+const errorMessage = computed(() => {
+  const payload = error.value?.data as { message?: string } | undefined
+  return payload?.message
+})
 </script>
 
 <template>
   <div class="share-page">
-    <StatusBox v-if="error" type="error" title="卡片不存在" :message="error.data?.message" />
+    <StatusBox v-if="error" type="error" title="卡片不存在" :message="errorMessage" />
     <div v-else-if="card">
       <div class="share-visual">
         <CardVisual

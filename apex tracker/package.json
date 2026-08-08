@@ -1,6 +1,6 @@
 {
   "name": "apex-tracker",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -11,6 +11,11 @@
     "build": "nuxt build",
     "preview": "nuxt preview",
     "start": "node .output/server/index.mjs",
+    "lint": "eslint .",
+    "typecheck": "nuxt typecheck",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "playwright": "playwright test",
     "backup:db": "node scripts/backup-db.mjs",
     "postinstall": "nuxt prepare",
     "seed:assets": "tsx seed/download-assets.ts",
@@ -19,9 +24,16 @@
     "admin:reset": "tsx seed/admin-reset.ts"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.62.1",
+    "@types/node": "^26.2.0",
+    "eslint": "^10.8.1",
+    "eslint-plugin-vue": "^10.10.0",
     "nuxt": "^3.16.0",
     "tsx": "^4.19.2",
     "typescript": "^5.6.3",
+    "typescript-eslint": "^8.66.0",
+    "vitest": "^4.1.10",
     "vue": "^3.5.13",
     "vue-tsc": "^2.2.0"
   }

@@ -49,7 +49,7 @@ function isActive(to: string): boolean {
         <div class="nav-right">
           <span v-if="freshness?.lastUpdatedAt" class="data-updated" title="数据更新时间">
             <span class="dot" :class="freshness.dataFreshness === 'stale' ? 'stale' : 'ok'" />
-            数据更新 {{ formatDateTime(freshness.lastUpdatedAt) }}
+            {{ freshness.dataFreshness === 'stale' ? '数据延迟' : '数据正常' }} · {{ formatDateTime(freshness.lastUpdatedAt) }}
           </span>
           <button
             class="btn btn-ghost burger"
@@ -81,8 +81,9 @@ function isActive(to: string): boolean {
 
     <footer class="footer">
       <p>
-        ApexTracker · 数据来自 Apex Legends Status 快照差异估算，非官方单局记录。
-        图片来自 Apex Legends Wiki（CC BY-SA 3.0）。
+        ApexTracker · 数据来自 API 快照差异估算，非官方单局记录。
+        本项目为非官方粉丝项目，与 Electronic Arts 或 Respawn Entertainment 无隶属、赞助或认可关系。
+        《Apex Legends》及相关素材的商标与版权归其各自权利人所有。
       </p>
     </footer>
   </div>
@@ -101,10 +102,10 @@ function isActive(to: string): boolean {
   border-bottom: 1px solid var(--border-subtle);
 }
 .topnav-inner {
-  max-width: 1280px;
+  max-width: var(--apex-content-max);
   margin: 0 auto;
   height: var(--header-h);
-  padding: 0 20px;
+  padding: 0 var(--apex-gutter-desktop);
   display: flex;
   align-items: center;
   gap: 24px;

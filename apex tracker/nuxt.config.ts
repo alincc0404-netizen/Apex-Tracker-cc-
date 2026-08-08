@@ -1,7 +1,7 @@
 export default defineNuxtConfig({
   compatibilityDate: '2026-08-07',
   devtools: { enabled: false },
-  css: ['~/assets/styles/main.css'],
+  css: ['~/assets/styles/design-tokens.css', '~/assets/styles/main.css'],
   typescript: {
     strict: true,
     typeCheck: false
@@ -9,10 +9,21 @@ export default defineNuxtConfig({
   app: {
     head: {
       htmlAttrs: { lang: 'zh-CN' },
-      title: 'ApexTracker',
+      title: 'ApexTracker - Apex 地图轮换与好友战绩',
       meta: [
         { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-        { charset: 'utf-8' }
+        { charset: 'utf-8' },
+        {
+          name: 'description',
+          content: '非官方、估算战绩、小范围好友查询的 Apex 地图轮换与战绩站。'
+        },
+        { name: 'theme-color', content: '#07090d' }
+      ],
+      link: [
+        { rel: 'icon', href: '/assets/brand/favicon.ico' },
+        { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/assets/brand/icon-32.png' },
+        { rel: 'apple-touch-icon', sizes: '180x180', href: '/assets/brand/icon-180.png' },
+        { rel: 'manifest', href: '/assets/brand/site.webmanifest' }
       ]
     }
   }

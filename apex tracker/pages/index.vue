@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { MapMode, PlayersResponse, PublicPlayer } from '~/types/api'
 import { formatDateTime } from '~/utils/format'
+import { isBattleRoyaleMode } from '~/utils/mode'
 
 interface MapRotationsResponse {
   dataFreshness: string
@@ -11,7 +12,7 @@ interface MapRotationsResponse {
 const { data: maps } = await useFetch<MapRotationsResponse>('/api/public/map-rotations')
 const { data: players } = await useFetch<PlayersResponse>('/api/public/players')
 
-const brMode = computed(() => maps.value?.modes.find((m) => m.mode === 'br'))
+const brMode = computed(() => maps.value?.modes.find((m) => isBattleRoyaleMode(m.mode)))
 const rankedMode = computed(() => maps.value?.modes.find((m) => m.mode === 'ranked'))
 
 const recentPlayers = computed<PublicPlayer[]>(() =>

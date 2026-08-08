@@ -89,7 +89,7 @@ export async function renderCardToCanvas(input: CanvasCardInput): Promise<Render
   // 头部
   text('APEX · TRACKER', PAD, PAD + 30, `700 24px ${sans}`, c.secondaryText)
   text(player.displayName, PAD, PAD + 108, `800 58px ${sans}`, c.primaryText)
-  text(player.rank, PAD, PAD + 152, `400 28px ${sans}`, c.secondaryText)
+  text(player.rank ?? '未定级', PAD, PAD + 152, `400 28px ${sans}`, c.secondaryText)
 
   const rangeLabel =
     range.startLabel === range.endLabel ? range.startLabel : `${range.startLabel} ~ ${range.endLabel}`
@@ -153,7 +153,7 @@ export async function renderCardToCanvas(input: CanvasCardInput): Promise<Render
     })
   } else if (template.layoutPreset === 'rank-focus') {
     text(fmtRp(summary.rpDelta), W / 2, bodyTop + 220, `900 150px ${mono}`, c.accent, 'center')
-    text(`${player.rank} · ${player.rp.toLocaleString()} RP`, W / 2, bodyTop + 280, `400 34px ${sans}`, c.secondaryText, 'center')
+    text(`${player.rank ?? '未定级'} · ${player.rp != null ? player.rp.toLocaleString() : '暂无数据'} RP`, W / 2, bodyTop + 280, `400 34px ${sans}`, c.secondaryText, 'center')
     const stats: [string, string, boolean][] = [
       ['总击杀', fmt(summary.totalKills), false],
       ['总伤害', fmt(summary.totalDamage), false]

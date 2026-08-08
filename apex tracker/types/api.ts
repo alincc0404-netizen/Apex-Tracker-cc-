@@ -16,6 +16,12 @@ export interface PublicPlayer {
   dataStatus: 'normal' | 'delayed' | 'unavailable'
 }
 
+export interface PlayersResponse {
+  dataFreshness: string
+  lastUpdatedAt: string
+  players: PublicPlayer[]
+}
+
 export interface PlayerDetail extends PublicPlayer {
   rpDelta: number | null
 }
@@ -58,6 +64,8 @@ export interface CardTemplate {
   backgroundUrl: string | null
   colors: Record<string, string>
   isDefault: boolean
+  status?: string
+  sortOrder?: number
 }
 
 export interface CardSummary {

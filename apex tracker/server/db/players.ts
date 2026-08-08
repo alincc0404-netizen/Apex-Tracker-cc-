@@ -27,32 +27,32 @@ export interface NewPlayer {
 }
 
 export function listPlayers(): PlayerRow[] {
-  return db.prepare(`SELECT * FROM players ORDER BY created_at DESC`).all() as PlayerRow[]
+  return db.prepare(`SELECT * FROM players ORDER BY created_at DESC`).all() as unknown as PlayerRow[]
 }
 
 export function listPublicPlayers(query?: string): PlayerRow[] {
   const q = (query ?? '').trim()
   if (!q) {
-    return db.prepare(`SELECT * FROM players WHERE status='active' AND is_public=1 ORDER BY display_name`).all() as PlayerRow[]
+    return db.prepare(`SELECT * FROM players WHERE status='active' AND is_public=1 ORDER BY display_name`).all() as unknown as PlayerRow[]
   }
   const like = `%${q}%`
   return db
     .prepare(
       `SELECT * FROM players WHERE status='active' AND is_public=1 AND (display_name LIKE ? OR slug LIKE ?) ORDER BY display_name`
     )
-    .all(like, like) as PlayerRow[]
+    .all(like, like) as unknown as PlayerRow[]
 }
 
 export function getPlayerBySlug(slug: string): PlayerRow | undefined {
-  return db.prepare(`SELECT * FROM players WHERE slug = ?`).get(slug) as PlayerRow | undefined
+  return db.prepare(`SELECT * FROM players WHERE slug = ?`).get(slug) as unknown as PlayerRow | undefined
 }
 
 export function getPlayerById(id: string): PlayerRow | undefined {
-  return db.prepare(`SELECT * FROM players WHERE id = ?`).get(id) as PlayerRow | undefined
+  return db.prepare(`SELECT * FROM players WHERE id = ?`).get(id) as unknown as PlayerRow | undefined
 }
 
 export function getPlayerByUid(uid: string): PlayerRow | undefined {
-  return db.prepare(`SELECT * FROM players WHERE uid = ?`).get(uid) as PlayerRow | undefined
+  return db.prepare(`SELECT * FROM players WHERE uid = ?`).get(uid) as unknown as PlayerRow | undefined
 }
 
 export function createPlayer(data: NewPlayer): PlayerRow {
@@ -114,5 +114,5 @@ export function setSyncResult(id: string, result: 'success' | 'failed', dataStat
 export function listRecentSync(limit = 8): PlayerRow[] {
   return db
     .prepare(`SELECT * FROM players ORDER BY COALESCE(last_synced_at, created_at) DESC LIMIT ?`)
-    .all(limit) as PlayerRow[]
+    .all(limit) as unknown as PlayerRow[]
 }

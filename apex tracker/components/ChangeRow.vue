@@ -8,7 +8,11 @@ defineProps<{ change: PublicChange }>()
 <template>
   <div class="change-row">
     <div class="change-avatar">
-      <AssetImage :src="change.legendImage" :alt="change.legendNameZh" ratio="1 / 1" />
+      <LegendPortrait
+        :legend-key="change.legendKey"
+        :legend-name="change.legendNameZh"
+        ratio="1 / 1"
+      />
     </div>
     <div class="change-meta">
       <div class="change-title">

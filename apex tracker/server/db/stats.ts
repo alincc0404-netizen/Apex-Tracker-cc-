@@ -47,27 +47,27 @@ export function insertSnapshot(data: {
 export function latestSnapshot(playerId: string): SnapshotRow | undefined {
   return db
     .prepare(`SELECT * FROM player_snapshots WHERE player_id = ? ORDER BY captured_at DESC LIMIT 1`)
-    .get(playerId) as SnapshotRow | undefined
+    .get(playerId) as unknown as SnapshotRow | undefined
 }
 
 /** captured_at < ts 的最近一条快照 */
 export function snapshotBefore(playerId: string, ts: string): SnapshotRow | undefined {
   return db
     .prepare(`SELECT * FROM player_snapshots WHERE player_id = ? AND captured_at < ? ORDER BY captured_at DESC LIMIT 1`)
-    .get(playerId, ts) as SnapshotRow | undefined
+    .get(playerId, ts) as unknown as SnapshotRow | undefined
 }
 
 /** captured_at <= ts 的最近一条快照 */
 export function snapshotAtOrBefore(playerId: string, ts: string): SnapshotRow | undefined {
   return db
     .prepare(`SELECT * FROM player_snapshots WHERE player_id = ? AND captured_at <= ? ORDER BY captured_at DESC LIMIT 1`)
-    .get(playerId, ts) as SnapshotRow | undefined
+    .get(playerId, ts) as unknown as SnapshotRow | undefined
 }
 
 export function listSnapshots(playerId: string, limit = 50): SnapshotRow[] {
   return db
     .prepare(`SELECT * FROM player_snapshots WHERE player_id = ? ORDER BY captured_at DESC LIMIT ?`)
-    .all(playerId, limit) as SnapshotRow[]
+    .all(playerId, limit) as unknown as SnapshotRow[]
 }
 
 export interface ChangeRow {
@@ -127,7 +127,7 @@ export function insertChange(data: {
 export function listChangesByPlayer(playerId: string): ChangeRow[] {
   return db
     .prepare(`SELECT * FROM estimated_stat_changes WHERE player_id = ? ORDER BY detected_at DESC`)
-    .all(playerId) as ChangeRow[]
+    .all(playerId) as unknown as ChangeRow[]
 }
 
 export function listChangesByPlayerRange(playerId: string, startMs: number, endMs: number): ChangeRow[] {
@@ -135,5 +135,5 @@ export function listChangesByPlayerRange(playerId: string, startMs: number, endM
     .prepare(
       `SELECT * FROM estimated_stat_changes WHERE player_id = ? AND ? <= detected_at AND detected_at < ? ORDER BY detected_at ASC`
     )
-    .all(playerId, iso(startMs), iso(endMs)) as ChangeRow[]
+    .all(playerId, iso(startMs), iso(endMs)) as unknown as ChangeRow[]
 }

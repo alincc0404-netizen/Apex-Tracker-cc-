@@ -62,12 +62,12 @@ function safeParse(s: string): Record<string, string> {
 }
 
 export function listTemplates(): TemplateObj[] {
-  return (db.prepare(`SELECT * FROM card_templates ORDER BY sort_order`).all() as TemplateRow[]).map(rowToObj)
+  return (db.prepare(`SELECT * FROM card_templates ORDER BY sort_order`).all() as unknown as TemplateRow[]).map(rowToObj)
 }
 
 export function listEnabledTemplates(): TemplateObj[] {
   return (
-    db.prepare(`SELECT * FROM card_templates WHERE status='enabled' ORDER BY sort_order`).all() as TemplateRow[]
+    db.prepare(`SELECT * FROM card_templates WHERE status='enabled' ORDER BY sort_order`).all() as unknown as TemplateRow[]
   ).map(rowToObj)
 }
 
@@ -99,7 +99,7 @@ export function createTemplate(data: TemplateSeed): TemplateObj {
 
 export function updateTemplate(id: string, patch: Partial<TemplateObj>): TemplateObj | undefined {
   const sets: string[] = []
-  const vals: unknown[] = []
+  const vals: (string | number | null)[] = []
   if (patch.name !== undefined) {
     sets.push('name = ?')
     vals.push(patch.name)

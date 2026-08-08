@@ -2,7 +2,7 @@
 
 ## 工作目标
 
-从零完成 `Apex Friends Tracker V1.0`，并遵守：
+在现有应用基础上完成 `ApexTracker v1.1.0` 前端重构，并遵守：
 
 - `docs/prd.md`
 - `docs/project-handoff.md`
@@ -11,6 +11,9 @@
 - `docs/ui/component-inventory.md`
 - `docs/ui/page-specs/`
 - `docs/ui/golden/`
+- `_codex_input/PRD-ApexTracker-Frontend-Refactor-v1.0.0.md`
+- `_codex_input/material-pack/README.md`
+- `_codex_input/material-pack/ASSET_LICENSE_NOTICE.md`
 
 冲突优先级：`decision-log > prd > project-handoff > page-specs > golden images`。
 
@@ -25,18 +28,15 @@
 7. 不直接推送 `main`。
 8. 不停留在空壳、伪代码或静态截图。
 
-## 技术栈
+## 当前技术栈
 
-- pnpm workspace
-- Nuxt 4 / Vue 3 / TypeScript strict
-- Tailwind CSS / Nuxt UI
-- ECharts / Pinia / Zod
-- NestJS / Prisma / PostgreSQL
-- Redis / BullMQ
-- Electron + Vue 3
-- OpenAPI
-- Vitest / Jest / Supertest / Playwright
-- Docker Compose / Caddy
+- npm（应用根目录为 `apex tracker/`）
+- Nuxt 3 / Vue 3 / TypeScript strict
+- Node.js >= 22.13
+- SQLite（`node:sqlite`）
+- Provider Adapter + 轮询服务
+- Vitest / Playwright
+- 现有后台登录、玩家管理、卡片模板和公共 API
 
 ## 架构
 
@@ -59,6 +59,9 @@
 - 使用原创 Logo 和装饰，不直接复制官方 UI。
 - 第一阶段使用 Mock Repository。
 - 静态前端验收后再接真实 API。
+- 英雄图片仅接入 `webp/`、`thumbs/` 和占位图；不得复制素材包 `original/`。
+- 页面组件只消费公共 DTO，不解析第三方响应。
+- 公共 API 字段保持向后兼容；除英雄别名/种子和必要的模式兼容修复外不修改后端业务行为。
 
 ## 公共安全
 
@@ -110,10 +113,10 @@
 阶段结束必须运行：
 
 ```bash
-pnpm lint
-pnpm typecheck
-pnpm test
-pnpm build
+npm run lint
+npm run typecheck
+npm run test
+npm run build
 ```
 
 页面阶段还需运行：
@@ -136,6 +139,7 @@ pnpm playwright test
 ## Git
 
 - 使用 `feat/v1-initial-build` 或其他功能分支；
+- 当前重构使用 `feat/frontend-refactor-v1.1.0`，不得在 `main` 上工作或自动推送；
 - 每阶段单独 Commit；
 - 不删除失败测试；
 - 不提交真实 UID、密钥、Cookie、截图隐私内容；

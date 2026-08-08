@@ -42,9 +42,9 @@ export function upsertRotation(data: {
 }
 
 export function listRotations(): RotationRow[] {
-  return db.prepare(`SELECT * FROM map_rotations`).all() as RotationRow[]
+  return db.prepare(`SELECT * FROM map_rotations`).all() as unknown as RotationRow[]
 }
 
 export function getRotation(mode: string): RotationRow | undefined {
-  return db.prepare(`SELECT * FROM map_rotations WHERE mode = ?`).get(mode) as RotationRow | undefined
+  return db.prepare(`SELECT * FROM map_rotations WHERE mode = ?`).get(mode) as unknown as RotationRow | undefined
 }

@@ -12,7 +12,6 @@ import { getAdminByAccount, createAdmin } from '../db/admin'
 import { hashPassword } from '../utils/password'
 import { resolveUid } from './provider'
 import { makeSlug } from '../utils/admin-auth'
-import { makeSlug } from '../utils/admin-auth'
 
 export function seedDemoData(): void {
   if (!isDemoMode()) return

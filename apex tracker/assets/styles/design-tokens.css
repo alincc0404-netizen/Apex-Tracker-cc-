@@ -1,0 +1,58 @@
+:root {
+  color-scheme: dark;
+
+  --apex-bg: #07090d;
+  --apex-bg-elevated: #0b0f15;
+  --apex-surface: #10151d;
+  --apex-surface-hover: #151c26;
+  --apex-surface-strong: #1b2330;
+  --apex-border: #273140;
+  --apex-border-strong: #39475a;
+
+  --apex-text: #f5f7fa;
+  --apex-text-muted: #a5afbd;
+  --apex-text-subtle: #737f8f;
+
+  --apex-red: #ff3347;
+  --apex-red-hover: #ff5263;
+  --apex-orange: #ff9f1c;
+  --apex-positive: #35c978;
+  --apex-negative: #ff5263;
+  --apex-info: #4b8dff;
+  --apex-warning: #f6b73c;
+
+  --apex-assault: #ff4655;
+  --apex-skirmisher: #f59e0b;
+  --apex-recon: #3b82f6;
+  --apex-controller: #8b5cf6;
+  --apex-support: #22c55e;
+
+  --apex-radius-sm: 4px;
+  --apex-radius-md: 8px;
+  --apex-radius-lg: 12px;
+  --apex-shadow-card: 0 12px 36px rgb(0 0 0 / 28%);
+
+  --apex-font-ui: Inter, "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+  --apex-font-display: Rajdhani, Inter, "Noto Sans SC", sans-serif;
+
+  --apex-content-max: 1440px;
+  --apex-gutter-desktop: 32px;
+  --apex-gutter-tablet: 24px;
+  --apex-gutter-mobile: 16px;
+}
+
+/* Optional hard-corner treatment for primary panels. */
+.apex-cut-corner {
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

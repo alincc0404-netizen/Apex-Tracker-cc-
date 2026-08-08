@@ -20,9 +20,9 @@ const statusBadge = computed<{ cls: string; text: string } | null>(() => {
   <NuxtLink :to="`/players/${player.slug}`" class="card card-hover player-card">
     <div class="player-card-body">
       <div class="player-avatar">
-        <AssetImage
-          :src="player.legendImage"
-          :alt="player.legendNameZh"
+        <LegendPortrait
+          :legend-key="player.legendKey"
+          :legend-name="player.legendNameZh"
           ratio="1 / 1"
         />
       </div>

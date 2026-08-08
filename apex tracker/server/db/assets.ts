@@ -22,19 +22,19 @@ export interface LegendAssetRow {
 }
 
 export function listMapAssets(): MapAssetRow[] {
-  return db.prepare(`SELECT * FROM map_assets ORDER BY map_key`).all() as MapAssetRow[]
+  return db.prepare(`SELECT * FROM map_assets ORDER BY map_key`).all() as unknown as MapAssetRow[]
 }
 
 export function listLegendAssets(): LegendAssetRow[] {
-  return db.prepare(`SELECT * FROM legend_assets ORDER BY legend_key`).all() as LegendAssetRow[]
+  return db.prepare(`SELECT * FROM legend_assets ORDER BY legend_key`).all() as unknown as LegendAssetRow[]
 }
 
 export function getMapAsset(key: string): MapAssetRow | undefined {
-  return db.prepare(`SELECT * FROM map_assets WHERE map_key = ?`).get(key) as MapAssetRow | undefined
+  return db.prepare(`SELECT * FROM map_assets WHERE map_key = ?`).get(key) as unknown as MapAssetRow | undefined
 }
 
 export function getLegendAsset(key: string): LegendAssetRow | undefined {
-  return db.prepare(`SELECT * FROM legend_assets WHERE legend_key = ?`).get(key) as LegendAssetRow | undefined
+  return db.prepare(`SELECT * FROM legend_assets WHERE legend_key = ?`).get(key) as unknown as LegendAssetRow | undefined
 }
 
 function aliasesOf(json: string): string[] {

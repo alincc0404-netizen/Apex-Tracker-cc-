@@ -9,150 +9,164 @@ interface MapRotationsResponse {
   modes: MapMode[]
 }
 
-const { data: maps } = await useFetch<MapRotationsResponse>('/api/public/map-rotations')
-const { data: players } = await useFetch<PlayersResponse>('/api/public/players')
+const { data: maps, status: mapsStatus, error: mapsError } = await useFetch<MapRotationsResponse>('/api/public/map-rotations')
+const { data: players, status: playersStatus, error: playersError } = await useFetch<PlayersResponse>('/api/public/players')
 
-const brMode = computed(() => maps.value?.modes.find((m) => isBattleRoyaleMode(m.mode)))
-const rankedMode = computed(() => maps.value?.modes.find((m) => m.mode === 'ranked'))
-
-const recentPlayers = computed<PublicPlayer[]>(() =>
-  [...(players.value?.players ?? [])]
-    .sort((a, b) => (b.lastSyncedAt ?? '').localeCompare(a.lastSyncedAt ?? ''))
-    .slice(0, 4)
-)
+const search = ref('')
+const brMode = computed(() => maps.value?.modes.find((mode) => isBattleRoyaleMode(mode.mode)))
+const rankedMode = computed(() => maps.value?.modes.find((mode) => mode.mode === 'ranked'))
+const recentPlayers = computed<PublicPlayer[]>(() => [...(players.value?.players ?? [])]
+  .sort((a, b) => (b.lastSyncedAt ?? '').localeCompare(a.lastSyncedAt ?? ''))
+  .slice(0, 6))
+const searchResults = computed(() => {
+  const query = search.value.trim().toLowerCase()
+  if (!query) return []
+  return (players.value?.players ?? []).filter((player) =>
+    player.displayName.toLowerCase().includes(query) || player.slug.toLowerCase().includes(query)
+  ).slice(0, 5)
+})
+const dataFreshness = computed(() => maps.value?.dataFreshness === 'stale' || players.value?.dataFreshness === 'stale')
+const errorMessage = computed(() => mapsError.value?.message || playersError.value?.message || '服务暂时不可用，请稍后重试。')
 </script>
 
 <template>
   <div>
-    <!-- Hero 标题 -->
-    <section class="hero">
-      <p class="hero-tag">APEX LEGENDS · 好友战绩查询</p>
-      <h1 class="hero-title">
-        不开游戏，也能看到<br />
-        <span class="brand-accent">朋友们的战绩变化</span>
-      </h1>
-      <p class="hero-sub text-secondary">
-        地图轮换 · 段位变化 · 一键生成战绩总结卡
-      </p>
-    </section>
-
-    <!-- 当前地图 -->
-    <section class="section-title">
-      当前地图
-      <NuxtLink to="/maps" class="more-link">查看全部轮换 →</NuxtLink>
-    </section>
-
-    <div v-if="maps" class="grid-2">
-      <div v-if="brMode">
-        <NuxtLink to="/maps" style="text-decoration: none">
+    <section class="home-hero">
+      <div class="home-hero-copy">
+        <p class="hero-tag">APEX LEGENDS · FRIEND TRACKER</p>
+        <h1 class="hero-title">不开游戏，也能看见<br><span class="brand-accent">朋友们的战绩变化</span></h1>
+        <p class="hero-sub text-secondary">地图轮换、段位变化和可分享的战绩卡片，一页查看。</p>
+        <div class="home-search" role="search">
+          <label class="field-label" for="home-player-search">搜索玩家</label>
+          <input id="home-player-search" v-model="search" class="input" type="search" placeholder="输入显示名或 slug" />
+          <div v-if="searchResults.length" class="search-results card">
+            <NuxtLink v-for="player in searchResults" :key="player.slug" :to="`/players/${player.slug}`" class="search-result">
+              <LegendPortrait :legend-key="player.legendKey" :legend-name="player.legendNameZh" size="thumb" ratio="1 / 1" />
+              <span>{{ player.displayName }}</span>
+              <span class="text-secondary">{{ player.rank || '未定级' }}</span>
+            </NuxtLink>
+          </div>
+          <p v-else-if="search" class="search-empty text-secondary">没有匹配的公开玩家。</p>
+        </div>
+      </div>
+      <div class="home-hero-map">
+        <div class="section-kicker">当前轮换</div>
+        <NuxtLink v-if="brMode" to="/maps" class="map-link">
           <MapModeCard :mode="brMode" large />
         </NuxtLink>
+        <StatusBox v-else-if="mapsStatus === 'pending'" type="loading" message="正在加载地图轮换" />
+        <StatusBox v-else type="empty" title="暂无大逃杀轮换" message="地图数据暂时不可用" />
       </div>
-      <div v-if="rankedMode">
-        <NuxtLink to="/maps" style="text-decoration: none">
-          <MapModeCard :mode="rankedMode" large />
-        </NuxtLink>
-      </div>
-    </div>
-    <StatusBox v-else type="loading" message="正在加载地图轮换…" />
-
-    <!-- 好友玩家 -->
-    <section class="flex-between" style="margin-top: 34px">
-      <h2 class="section-title" style="margin: 0">好友玩家</h2>
-      <NuxtLink to="/players" class="more-link">全部玩家 →</NuxtLink>
     </section>
 
-    <div v-if="players" class="grid-cards" style="margin-top: 14px">
-      <PlayerCard v-for="p in recentPlayers" :key="p.slug" :player="p" />
-    </div>
-    <StatusBox v-else type="loading" message="正在加载玩家…" />
+    <div v-if="dataFreshness" class="freshness-banner badge badge-warn">数据同步延迟，以下展示最近一次成功数据。</div>
+    <StatusBox v-if="mapsError || playersError" type="error" title="部分数据加载失败" :message="errorMessage" />
 
-    <!-- 最近战绩变化 -->
-    <section style="margin-top: 34px">
-      <h2 class="section-title">最近的估算战绩变化</h2>
-      <div v-if="recentPlayers.length" class="card">
-        <NuxtLink
-          v-for="p in recentPlayers"
-          :key="p.slug"
-          :to="`/players/${p.slug}`"
-          class="change-row change-row-link"
-        >
-          <div class="change-avatar">
-            <AssetImage :src="p.legendImage" :alt="p.legendNameZh" ratio="1 / 1" />
-          </div>
-          <div class="change-meta">
-            <div class="change-title">
-              <span>{{ p.displayName }}</span>
-              <span class="badge"><ValueText :value="p.rank" missing="未定级" /></span>
-            </div>
-            <div class="change-stats">
-              <span>RP <b class="num"><ValueText :value="p.rp" /></b></span>
-              <span>最近 <b><RpDelta :value="p.rpDelta" /></b></span>
-            </div>
-          </div>
-          <div class="change-time text-secondary">同步于 {{ p.lastSyncedAt ? formatDateTime(p.lastSyncedAt) : '—' }}</div>
-        </NuxtLink>
+    <section class="section-block">
+      <div class="flex-between section-heading">
+        <div>
+          <p class="section-kicker">FRIENDS OVERVIEW</p>
+          <h2 class="section-title">好友玩家与最近变化</h2>
+        </div>
+        <NuxtLink to="/players" class="more-link">全部玩家 →</NuxtLink>
       </div>
-      <StatusBox v-else-if="players" type="empty" title="还没有战绩变化" message="数据同步后这里会显示朋友的估算记录" />
+      <div v-if="playersStatus === 'pending'" class="card card-pad"><StatusBox type="loading" message="正在加载玩家" /></div>
+      <div v-else-if="recentPlayers.length" class="friends-panel card">
+        <div class="friends-grid">
+          <PlayerSummaryCard v-for="player in recentPlayers" :key="player.slug" :player="player" />
+        </div>
+        <div class="recent-strip">
+          <div class="recent-strip-heading">
+            <span class="section-kicker">LATEST ACTIVITY</span>
+            <span class="text-secondary">按最近同步排序</span>
+          </div>
+          <NuxtLink v-for="player in recentPlayers.slice(0, 4)" :key="`activity-${player.slug}`" :to="`/players/${player.slug}`" class="activity-row">
+            <LegendPortrait :legend-key="player.legendKey" :legend-name="player.legendNameZh" size="thumb" ratio="1 / 1" />
+            <span class="activity-name">{{ player.displayName }}</span>
+            <span class="activity-value"><RpDelta :value="player.rpDelta" /></span>
+            <span class="activity-time text-secondary">{{ player.lastSyncedAt ? formatDateTime(player.lastSyncedAt) : '暂无数据' }}</span>
+          </NuxtLink>
+        </div>
+      </div>
+      <StatusBox v-else type="empty" title="暂无公开玩家" message="管理员绑定玩家后，这里会显示好友数据。" />
     </section>
 
-    <!-- 生成卡片 CTA -->
-    <section class="cta slant">
+    <section class="home-lower-grid section-block">
       <div>
-        <h2 style="margin: 0 0 6px">生成我的战绩卡片</h2>
-        <p class="text-secondary" style="margin: 0">
-          选择玩家与日期，套用模板，下载或分享给朋友
-        </p>
+        <div class="flex-between section-heading">
+          <div>
+            <p class="section-kicker">RANKED ROTATION</p>
+            <h2 class="section-title">排位地图</h2>
+          </div>
+          <NuxtLink to="/maps" class="more-link">全部轮换 →</NuxtLink>
+        </div>
+        <NuxtLink v-if="rankedMode" to="/maps" class="map-link"><MapModeCard :mode="rankedMode" /></NuxtLink>
+        <StatusBox v-else type="empty" title="暂无排位轮换" message="排位地图数据暂时不可用。" />
       </div>
-      <NuxtLink to="/cards/create" class="btn btn-primary">开始生成</NuxtLink>
+      <div class="cta-card card slant">
+        <div>
+          <p class="section-kicker">SHARE YOUR SESSION</p>
+          <h2>生成战绩卡片</h2>
+          <p class="text-secondary">选择玩家与日期，导出和预览使用同一套展示模型。</p>
+        </div>
+        <NuxtLink to="/cards/create" class="btn btn-primary">开始生成</NuxtLink>
+      </div>
     </section>
 
-    <!-- 数据来源说明 -->
-    <section class="disclaimer card card-pad" style="margin-top: 34px">
-      <h3 style="margin: 0 0 8px; font-size: 14px">数据来源与估算说明</h3>
-      <p class="text-secondary" style="margin: 0; font-size: 12px; line-height: 1.8">
-        战绩记录由 Apex Legends Status API 的快照差异估算得出，可能合并多局、遗漏数据或无法识别实际使用英雄，<b>不代表官方单局记录</b>。
-        伤害缺失时统一显示「暂无数据」。数据仅覆盖后台已绑定并公开的玩家。
-      </p>
+    <section class="disclaimer card card-pad section-block">
+      <h3>数据来源与估算说明</h3>
+      <p class="text-secondary">战绩记录来自公开 API 快照差异，可能合并多局、遗漏数据或无法识别实际使用英雄；不代表官方单局记录。伤害缺失统一显示“暂无数据”。数据仅覆盖后台已绑定并公开的玩家。</p>
     </section>
   </div>
 </template>
 
 <style scoped>
-.hero { padding: 26px 0 8px; }
-.hero-tag {
-  font-size: 12px;
-  letter-spacing: 0.18em;
-  color: var(--accent-orange);
-  margin: 0 0 10px;
-}
-.hero-title { font-size: 34px; margin: 0 0 10px; line-height: 1.3; }
-.hero-sub { margin: 0; font-size: 15px; }
+.home-hero { display: grid; grid-template-columns: 7fr 5fr; gap: 28px; align-items: stretch; padding: 12px 0 8px; }
+.home-hero-copy { padding: 24px 0; }
+.hero-tag, .section-kicker { margin: 0 0 10px; color: var(--accent-orange); font-size: 11px; letter-spacing: .16em; font-weight: 700; }
+.hero-title { margin: 0 0 12px; font-size: clamp(30px, 4vw, 52px); line-height: 1.17; letter-spacing: -.04em; }
 .brand-accent { color: var(--accent-red); }
-
-.section-title { display: flex; align-items: baseline; gap: 12px; }
-.more-link { font-size: 13px; font-weight: 400; }
-
-.change-row-link { text-decoration: none; color: var(--text-primary); }
-.change-row-link:hover { background: rgba(255,255,255,0.03); text-decoration: none; }
-
-.cta {
-  margin-top: 40px;
-  padding: 28px 24px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  background:
-    repeating-linear-gradient(45deg, rgba(227, 72, 62, 0.08) 0 10px, transparent 10px 20px),
-    var(--bg-card);
-  border: 1px solid rgba(227, 72, 62, 0.35);
-  border-radius: var(--radius);
+.hero-sub { margin: 0; font-size: 15px; }
+.home-search { position: relative; max-width: 470px; margin-top: 34px; }
+.search-results { position: absolute; z-index: 3; right: 0; left: 0; margin-top: 6px; padding: 6px; }
+.search-result { display: grid; grid-template-columns: 34px 1fr auto; gap: 9px; align-items: center; padding: 7px; color: var(--text-primary); border-radius: 6px; }
+.search-result:hover { background: rgba(255,255,255,.06); text-decoration: none; }
+.search-result > :first-child { width: 34px; border-radius: 5px; overflow: hidden; }
+.search-empty { margin: 7px 0 0; font-size: 12px; }
+.home-hero-map { min-width: 0; }
+.map-link { display: block; color: inherit; text-decoration: none; }
+.map-link:hover { text-decoration: none; }
+.freshness-banner { margin-top: 14px; }
+.section-block { margin-top: 34px; }
+.section-heading { align-items: end; margin-bottom: 14px; }
+.section-title { margin: 0; font-size: 20px; }
+.section-kicker { margin-bottom: 5px; font-size: 10px; }
+.more-link { font-size: 13px; }
+.friends-panel { padding: 16px; }
+.friends-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.friends-grid :deep(.summary-card) { background: var(--bg-raised); }
+.recent-strip { margin-top: 18px; border-top: 1px solid var(--border-subtle); padding-top: 14px; }
+.recent-strip-heading { display: flex; justify-content: space-between; align-items: center; font-size: 11px; margin-bottom: 7px; }
+.activity-row { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto auto; gap: 10px; align-items: center; min-height: 48px; color: var(--text-primary); border-top: 1px solid rgba(255,255,255,.045); }
+.activity-row:hover { text-decoration: none; color: var(--accent-orange); }
+.activity-row > :first-child { width: 34px; border-radius: 5px; overflow: hidden; }
+.activity-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.activity-value { font-weight: 700; }
+.activity-time { font-size: 11px; }
+.home-lower-grid { display: grid; grid-template-columns: 7fr 5fr; gap: 28px; align-items: start; }
+.cta-card { min-height: 100%; display: flex; flex-direction: column; justify-content: space-between; gap: 22px; padding: 24px; background: linear-gradient(135deg, rgba(227,72,62,.13), var(--bg-card)); border-color: rgba(227,72,62,.32); }
+.cta-card h2 { margin: 0 0 8px; font-size: 22px; }
+.cta-card p { margin: 0; line-height: 1.7; }
+.disclaimer h3 { margin: 0 0 8px; font-size: 14px; }
+.disclaimer p { margin: 0; font-size: 12px; line-height: 1.8; }
+@media (max-width: 900px) {
+  .home-hero, .home-lower-grid { grid-template-columns: 1fr; }
+  .home-hero-copy { padding-bottom: 0; }
 }
-.cta h2 { font-size: 19px; }
-
 @media (max-width: 600px) {
-  .hero-title { font-size: 26px; }
-  .cta { flex-direction: column; align-items: flex-start; }
+  .friends-grid { grid-template-columns: 1fr; }
+  .activity-row { grid-template-columns: 34px minmax(0, 1fr) auto; }
+  .activity-time { display: none; }
+  .section-heading { align-items: start; }
 }
 </style>

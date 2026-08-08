@@ -15,7 +15,7 @@
     { "key": "crypto", "providerNames": ["Crypto"], "pageTitle": "Crypto", "officialZhCnName": "密客", "zhNameVerified": true },
     { "key": "revenant", "providerNames": ["Revenant"], "pageTitle": "Revenant", "officialZhCnName": "亡灵", "zhNameVerified": true },
     { "key": "loba", "providerNames": ["Loba"], "pageTitle": "Loba", "officialZhCnName": "罗芭", "zhNameVerified": true },
-    { "key": "mad-maggie", "providerNames": ["Mad Maggie", "MadMaggie", "mad-maggie"], "pageTitle": "Mad Maggie", "officialZhCnName": "疯玛吉", "zhNameVerified": true },
+    { "key": "mad-maggie", "providerNames": ["Mad Maggie", "MadMaggie", "mad-maggie", "疯玛吉", "疯马吉", "瘋狂瑪吉", "瘋馬吉"], "pageTitle": "Mad Maggie", "officialZhCnName": "疯玛吉", "zhNameVerified": true },
     { "key": "rampart", "providerNames": ["Rampart"], "pageTitle": "Rampart", "officialZhCnName": "兰帕特", "zhNameVerified": true },
     { "key": "horizon", "providerNames": ["Horizon"], "pageTitle": "Horizon", "officialZhCnName": "地平线", "zhNameVerified": true },
     { "key": "fuse", "providerNames": ["Fuse"], "pageTitle": "Fuse", "officialZhCnName": "轰哥", "zhNameVerified": true },
@@ -28,7 +28,7 @@
     { "key": "catalyst", "providerNames": ["Catalyst"], "pageTitle": "Catalyst", "officialZhCnName": "催化剂", "zhNameVerified": true },
     { "key": "ballistic", "providerNames": ["Ballistic"], "pageTitle": "Ballistic", "officialZhCnName": "弹道", "zhNameVerified": true },
     { "key": "conduit", "providerNames": ["Conduit"], "pageTitle": "Conduit", "officialZhCnName": "导线管", "zhNameVerified": false },
-    { "key": "alter", "providerNames": ["Alter"], "pageTitle": "Alter", "officialZhCnName": "阿尔特", "zhNameVerified": false },
+    { "key": "alter", "providerNames": ["Alter", "变幻", "變幻", "阿尔特", "阿爾特"], "pageTitle": "Alter", "officialZhCnName": "变幻", "zhNameVerified": true },
     { "key": "axle", "providerNames": ["Axle"], "pageTitle": "Axle", "officialZhCnName": null, "zhNameVerified": false }
   ]
 }

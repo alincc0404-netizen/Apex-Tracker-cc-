@@ -50,12 +50,12 @@ const errorMessage = computed(() => mapsError.value?.message || playersError.val
         </div>
       </div>
       <div class="home-hero-map">
-        <div class="section-kicker">当前轮换</div>
-        <NuxtLink v-if="brMode" to="/maps" class="map-link">
-          <MapModeCard :mode="brMode" large />
+        <div class="section-kicker">当前排位轮换</div>
+        <NuxtLink v-if="rankedMode" to="/maps" class="map-link">
+          <MapModeCard :mode="rankedMode" large />
         </NuxtLink>
         <StatusBox v-else-if="mapsStatus === 'pending'" type="loading" message="正在加载地图轮换" />
-        <StatusBox v-else type="empty" title="暂无大逃杀轮换" message="地图数据暂时不可用" />
+        <StatusBox v-else type="empty" title="暂无排位轮换" message="地图数据暂时不可用" />
       </div>
     </section>
 
@@ -95,13 +95,13 @@ const errorMessage = computed(() => mapsError.value?.message || playersError.val
       <div>
         <div class="flex-between section-heading">
           <div>
-            <p class="section-kicker">RANKED ROTATION</p>
-            <h2 class="section-title">排位地图</h2>
+            <p class="section-kicker">BATTLE ROYALE ROTATION</p>
+            <h2 class="section-title">大逃杀地图</h2>
           </div>
           <NuxtLink to="/maps" class="more-link">全部轮换 →</NuxtLink>
         </div>
-        <NuxtLink v-if="rankedMode" to="/maps" class="map-link"><MapModeCard :mode="rankedMode" /></NuxtLink>
-        <StatusBox v-else type="empty" title="暂无排位轮换" message="排位地图数据暂时不可用。" />
+        <NuxtLink v-if="brMode" to="/maps" class="map-link"><MapModeCard :mode="brMode" /></NuxtLink>
+        <StatusBox v-else type="empty" title="暂无大逃杀轮换" message="大逃杀地图数据暂时不可用。" />
       </div>
       <div class="cta-card card slant">
         <div>

@@ -36,10 +36,13 @@ const aliasEntries: Record<string, LegendSlug> = {
   'mad maggie': 'mad-maggie',
   madmaggie: 'mad-maggie',
   'mad-maggie': 'mad-maggie',
+  '疯马吉': 'mad-maggie',
   '疯玛吉': 'mad-maggie',
   '瘋狂瑪吉': 'mad-maggie',
   '变幻': 'alter',
   '變幻': 'alter',
+  '阿尔特': 'alter',
+  '阿爾特': 'alter',
   '艾瑟儿': 'axle',
   '艾瑟兒': 'axle',
   '雀影': 'sparrow'

@@ -11,7 +11,10 @@ describe('legend asset manifest', () => {
 
   it('resolves provider aliases and safely rejects unknown names', () => {
     expect(resolveLegendSlug(' MAD MAGGIE ')).toBe('mad-maggie')
+    expect(resolveLegendSlug('疯马吉')).toBe('mad-maggie')
     expect(resolveLegendSlug('瘋狂瑪吉')).toBe('mad-maggie')
+    expect(resolveLegendSlug('阿尔特')).toBe('alter')
+    expect(getLegendAsset('Alter')?.name).toBe('变幻')
     expect(resolveLegendSlug('not-a-real-legend')).toBeNull()
   })
 })

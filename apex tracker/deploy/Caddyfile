@@ -1,0 +1,14 @@
+# ApexTracker Caddy 反向代理配置（自动 HTTPS）
+# 安装：把本文件复制到 /etc/caddy/Caddyfile（或 include），替换域名后
+#   systemctl reload caddy
+
+apex.example.com {
+	encode gzip
+	reverse_proxy 127.0.0.1:3000
+}
+
+# 若无域名、仅局域网使用：直接暴露 3000 端口（需防火墙放行）——
+# :3000 {
+# 	encode gzip
+# 	reverse_proxy 127.0.0.1:3000
+# }

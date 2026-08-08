@@ -1,0 +1,41 @@
+{
+  "_fixtureMeta": {
+    "provider": "als",
+    "endpoint": "GET https://api.mozambiquehe.re/bridge?platform=PC&player=<NAME>&auth=<KEY> (version default 5)",
+    "evidence": "DOCUMENTED",
+    "source": "official repo docs (README_old.md, HugoDerave/ApexLegendsAPI); field names and sample values taken from documented example",
+    "auth": "REQUIRED - api key",
+    "sanitized": "player name/uid replaced with placeholder; no real key",
+    "note": "CONSTRUCTED from documented example values, NOT a real captured response. Must be replaced with a real keyed capture before production use. Field set is version-1-era structure.",
+    "verifyBeforeUse": ["rankScore", "rankName", "rankDiv present and correct", "realtime.isOnline/isInGame semantics", "legends.selected.<legend>.kills", "total.kd"]
+  },
+  "global": {
+    "name": "PLACEHOLDER_PLAYER_NAME",
+    "uid": "PLACEHOLDER_UID",
+    "platform": "PC",
+    "level": 78,
+    "toNextLevelPercent": 65,
+    "internalUpdateCount": 12,
+    "rank": { "rankScore": 0, "rankName": "Bronze", "rankDiv": 4, "ladderPos": 0 },
+    "battlepass": { "level": 14 }
+  },
+  "realtime": {
+    "lobbyState": "open",
+    "isOnline": false,
+    "isInGame": false,
+    "canJoin": false,
+    "partyFull": false,
+    "selectedLegend": "Lifeline"
+  },
+  "legends": {
+    "selected": {
+      "Lifeline": { "kills": 958, "damage": "254506", "games_played": 449 }
+    },
+    "all": {
+      "Lifeline": { "kills": 958, "damage": "254506", "games_played": 449 },
+      "Bangalore": { "kills": 0, "damage": "0", "games_played": 0 }
+    }
+  },
+  "total": { "kills": 1111, "kd": -1 },
+  "event": { "eliteStreak": 0 }
+}

@@ -1,0 +1,12 @@
+{
+  "_fixtureMeta": {
+    "provider": "jumpmaster",
+    "endpoint": "GET https://api.jumpmaster.xyz/misc/predList?platform=PC&gametype=br|arenas|BR",
+    "evidence": "VERIFIED",
+    "capturedAtUtc": "2026-08-05T08:17:00Z",
+    "auth": "none",
+    "note": "endpoint exists but rejects all tried gametype values (br/arenas/BR) with the same error; appears broken or parameter contract changed"
+  },
+  "httpStatus": 200,
+  "error": "Invalid gametype. Please choose either BR or Arenas."
+}

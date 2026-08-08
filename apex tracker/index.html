@@ -1,0 +1,1707 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>APEX 小队追踪 · SquadTracker</title>
+<meta name="description" content="Apex Legends 好友段位与战绩追踪器 —— 记录队友排位变化与生涯数据">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0B0C11;
+    --bg-2:#10121A;
+    --panel:#161824;
+    --panel-2:#1C1F2E;
+    --line:#262B3A;
+    --line-soft:#1F2432;
+    --ink:#F0ECDD;
+    --ink-dim:#97A0B4;
+    --ink-faint:#5D6577;
+    --accent:#FF6B35;
+    --accent-2:#FFB000;
+    --pos:#45D483;
+    --neg:#FF5D5D;
+    --warn:#FFC53D;
+    --radius:14px;
+    --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+    --body:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,'PingFang SC','Microsoft YaHei',sans-serif;
+    --disp:'Rajdhani','Inter',system-ui,sans-serif;
+    --shadow:0 12px 32px rgba(0,0,0,.38);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(1200px 520px at 85% -10%, rgba(255,107,53,.10), transparent 60%),
+      radial-gradient(900px 480px at -10% 10%, rgba(85,201,201,.07), transparent 55%),
+      var(--bg);
+    color:var(--ink);
+    font-family:var(--body);
+    font-size:14.5px;
+    line-height:1.55;
+    min-height:100vh;
+  }
+  ::selection{background:rgba(255,107,53,.35)}
+  a{color:var(--accent-2);text-decoration:none}
+  a:hover{text-decoration:underline}
+  button{font-family:var(--body)}
+  input,select{font-family:var(--body)}
+
+  .wrap{max-width:1240px;margin:0 auto;padding:0 20px 80px}
+
+  /* ---------- Header ---------- */
+  header.top{
+    position:sticky;top:0;z-index:50;
+    background:rgba(11,12,17,.82);
+    backdrop-filter:blur(12px);
+    -webkit-backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--line-soft);
+  }
+  .top-inner{max-width:1240px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:16px}
+  .brand{display:flex;align-items:center;gap:12px;min-width:0}
+  .brand .logo{flex:none;width:34px;height:34px}
+  .brand h1{font-family:var(--disp);font-weight:700;font-size:22px;letter-spacing:.06em;margin:0;line-height:1;white-space:nowrap}
+  .brand h1 .apex{color:var(--accent)}
+  .brand .sub{font-size:11px;color:var(--ink-faint);letter-spacing:.18em;text-transform:uppercase;margin-top:2px;white-space:nowrap}
+  .top-spacer{flex:1}
+  .api-dot{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink-dim);cursor:pointer;padding:6px 10px;border:1px solid var(--line);border-radius:999px;background:var(--panel);white-space:nowrap}
+  .api-dot .dot{width:8px;height:8px;border-radius:50%;background:var(--ink-faint)}
+  .api-dot .dot.ok{background:var(--pos);box-shadow:0 0 8px rgba(69,212,131,.8)}
+  .api-dot .dot.bad{background:var(--neg);box-shadow:0 0 8px rgba(255,93,93,.8)}
+  .api-dot .dot.idle{background:var(--warn);box-shadow:0 0 8px rgba(255,197,61,.7)}
+  .icon-btn{
+    border:1px solid var(--line);background:var(--panel);color:var(--ink-dim);
+    width:36px;height:36px;border-radius:10px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;
+    transition:border-color .15s,color .15s,background .15s,transform .1s;
+  }
+  .icon-btn:hover{border-color:var(--accent);color:var(--accent);background:var(--panel-2)}
+  .icon-btn:active{transform:translateY(1px)}
+  .icon-btn:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .icon-btn svg{width:17px;height:17px}
+
+  /* ---------- Setup banner ---------- */
+  .setup{
+    margin:26px 0 8px;border:1px solid rgba(255,107,53,.35);
+    background:linear-gradient(135deg, rgba(255,107,53,.10), rgba(255,176,0,.05));
+    border-radius:var(--radius);padding:22px 24px;position:relative;overflow:hidden;
+  }
+  .setup::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent)}
+  .setup h2{margin:0 0 4px;font-family:var(--disp);font-size:20px;letter-spacing:.02em;color:var(--ink)}
+  .setup p{margin:0 0 16px;color:var(--ink-dim);max-width:640px}
+  .setup form{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .setup input[type=password]{
+    flex:1;min-width:260px;background:var(--bg);border:1px solid var(--line);color:var(--ink);
+    padding:11px 14px;border-radius:10px;font-size:14px;font-family:var(--mono)
+  }
+  .setup input[type=password]:focus{border-color:var(--accent);outline:none}
+  .setup .hint{margin-top:12px;font-size:12.5px;color:var(--ink-faint)}
+
+  /* ---------- Toolbar ---------- */
+  .toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:22px 0 16px}
+  .search-box{position:relative;flex:1;min-width:200px}
+  .search-box svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--ink-faint)}
+  .search-box input{
+    width:100%;background:var(--panel);border:1px solid var(--line);color:var(--ink);
+    padding:10px 14px 10px 36px;border-radius:10px;font-size:14px
+  }
+  .search-box input::placeholder{color:var(--ink-faint)}
+  select.ctl{
+    background:var(--panel);border:1px solid var(--line);color:var(--ink-dim);
+    padding:10px 12px;border-radius:10px;font-size:13.5px;cursor:pointer
+  }
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;cursor:pointer;border-radius:10px;
+    border:1px solid var(--line);background:var(--panel);color:var(--ink-dim);
+    padding:10px 16px;font-size:13.5px;font-weight:500;transition:all .15s;white-space:nowrap
+  }
+  .btn:hover{border-color:var(--accent);color:var(--accent);background:var(--panel-2)}
+  .btn svg{width:15px;height:15px}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#1A0B04;font-weight:600}
+  .btn.primary:hover{background:#FF824F;color:#1A0B04;border-color:#FF824F}
+  .btn.ghost{border-style:dashed}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+
+  /* ---------- Summary strip ---------- */
+  .summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:0 0 22px}
+  .sum-card{background:var(--panel);border:1px solid var(--line-soft);border-radius:12px;padding:14px 16px}
+  .sum-card .lab{font-size:11.5px;color:var(--ink-faint);letter-spacing:.12em;text-transform:uppercase;display:flex;align-items:center;gap:6px}
+  .sum-card .val{font-family:var(--mono);font-size:22px;font-weight:600;margin-top:4px;color:var(--ink);line-height:1.1}
+  .sum-card .val .unit{font-size:12px;color:var(--ink-faint);font-weight:400}
+  .sum-card.hl .lab{color:var(--accent-2)}
+
+  /* ---------- Roster ---------- */
+  .section-title{display:flex;align-items:baseline;gap:12px;margin:26px 0 14px}
+  .section-title h3{font-family:var(--disp);font-size:17px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;margin:0;color:var(--ink-dim)}
+  .section-title h3 b{color:var(--ink);font-weight:600}
+  .section-title .count{font-family:var(--mono);font-size:12px;color:var(--ink-faint)}
+
+  .roster{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px}
+  .card{
+    background:var(--panel);border:1px solid var(--line-soft);border-radius:var(--radius);
+    position:relative;overflow:hidden;transition:transform .18s,border-color .18s,box-shadow .18s;
+    display:flex;flex-direction:column;
+  }
+  .card:hover{transform:translateY(-3px);border-color:var(--line);box-shadow:var(--shadow)}
+  .card .tier-ribbon{position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--tier,#555)}
+  .card.loading{opacity:.62}
+  .card.error{border-color:rgba(255,93,93,.5)}
+
+  .card-head{display:flex;align-items:center;gap:12px;padding:16px 18px 0}
+  .avatar{flex:none;width:44px;height:44px;border-radius:12px;background:var(--panel-2);display:flex;align-items:center;justify-content:center;overflow:hidden;color:var(--ink-dim);border:1px solid var(--line)}
+  .avatar img{width:100%;height:100%;object-fit:cover}
+  .avatar .init{font-family:var(--disp);font-weight:700;font-size:20px;color:var(--accent)}
+  .who{min-width:0;flex:1}
+  .who .alias{font-weight:600;font-size:15.5px;display:flex;align-items:center;gap:8px}
+  .who .alias .demo-tag{font-size:9.5px;background:rgba(255,176,0,.15);color:var(--accent-2);border:1px solid rgba(255,176,0,.4);padding:1px 6px;border-radius:4px;font-weight:600;letter-spacing:.05em}
+  .who .uid{font-family:var(--mono);font-size:12px;color:var(--ink-faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .plat-tag{flex:none;font-size:10.5px;color:var(--ink-dim);border:1px solid var(--line);border-radius:6px;padding:3px 7px;letter-spacing:.04em;text-transform:uppercase}
+  .card-actions{display:flex;gap:6px;flex:none}
+  .mini-btn{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--ink-faint);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:all .15s}
+  .mini-btn:hover{color:var(--accent);border-color:var(--accent)}
+  .mini-btn.danger:hover{color:var(--neg);border-color:var(--neg)}
+  .mini-btn svg{width:13px;height:13px}
+  .mini-btn .spin{animation:spin 1s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* rank zone */
+  .rank-zone{display:flex;align-items:center;gap:16px;margin:14px 18px 4px;padding:14px 16px;border-radius:12px;background:var(--bg-2);border:1px solid var(--line-soft);position:relative}
+  .rank-zone{background:radial-gradient(240px 90px at 0% 0%, color-mix(in srgb, var(--tier,#555) 22%, transparent), transparent), var(--bg-2)}
+  .rank-emblem{flex:none;width:58px;height:58px;display:flex;align-items:center;justify-content:center;border-radius:14px;background:var(--panel-2);border:1px solid var(--line);overflow:hidden}
+  .rank-emblem img{width:100%;height:100%;object-fit:contain;padding:4px}
+  .rank-emblem .rf{font-family:var(--disp);font-weight:700;font-size:30px;color:var(--tier,#888);line-height:1}
+  .rank-info{min-width:0;flex:1}
+  .rank-name{font-family:var(--disp);font-weight:700;font-size:22px;line-height:1.05;letter-spacing:.03em;color:var(--tier,#ddd);text-transform:uppercase}
+  .rank-name .div{font-size:15px;color:var(--ink-dim)}
+  .rank-rp{font-family:var(--mono);font-size:15px;color:var(--ink);margin-top:2px;display:flex;align-items:center;gap:8px}
+  .rank-rp .rp-num{font-weight:600}
+  .delta{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
+  .delta.up{background:rgba(69,212,131,.14);color:var(--pos);border:1px solid rgba(69,212,131,.35)}
+  .delta.down{background:rgba(255,93,93,.12);color:var(--neg);border:1px solid rgba(255,93,93,.35)}
+  .delta.flat{background:rgba(151,160,180,.10);color:var(--ink-dim);border:1px solid var(--line)}
+  .unranked{font-size:12.5px;color:var(--ink-faint);letter-spacing:.04em}
+
+  .spark-wrap{margin:2px 18px 0;position:relative}
+  .spark-wrap .spark{width:100%;height:52px;display:block}
+  .spark-line{stroke-dasharray:100;stroke-dashoffset:100;animation:dash 1.1s ease-out forwards}
+  @keyframes dash{to{stroke-dashoffset:0}}
+
+  .stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:14px 18px 10px}
+  .stat{background:var(--bg-2);border:1px solid var(--line-soft);border-radius:10px;padding:8px 10px}
+  .stat .k{font-size:10.5px;color:var(--ink-faint);letter-spacing:.06em;text-transform:uppercase}
+  .stat .v{font-family:var(--mono);font-size:15px;font-weight:600;color:var(--ink);margin-top:1px}
+  .stat.hot .v{color:var(--accent-2)}
+
+  .card-foot{display:flex;align-items:center;gap:10px;padding:10px 18px 14px;border-top:1px solid var(--line-soft);margin-top:auto}
+  .updated{font-size:11.5px;color:var(--ink-faint);flex:1;min-width:0}
+  .err-msg{font-size:11.5px;color:var(--neg);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+  /* ---------- Leaderboard ---------- */
+  .board{background:var(--panel);border:1px solid var(--line-soft);border-radius:var(--radius);overflow:hidden}
+  .board-scroll{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;min-width:720px}
+  thead th{
+    font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint);text-align:right;
+    padding:12px 16px;border-bottom:1px solid var(--line);cursor:pointer;user-select:none;white-space:nowrap;
+    font-weight:500
+  }
+  thead th:first-child{text-align:left}
+  thead th:hover{color:var(--accent-2)}
+  thead th .arr{font-size:10px;color:var(--accent)}
+  tbody td{padding:11px 16px;border-bottom:1px solid var(--line-soft);text-align:right;font-family:var(--mono);font-size:13px;white-space:nowrap}
+  tbody td:first-child{text-align:left}
+  tbody tr:last-child td{border-bottom:none}
+  tbody tr:hover{background:rgba(255,255,255,.02)}
+  .rank-cell{display:flex;align-items:center;gap:10px;font-family:var(--body)}
+  .rank-cell .pos{font-family:var(--mono);color:var(--ink-faint);font-size:12px;width:20px}
+  .rank-cell .nm{font-weight:600;color:var(--ink)}
+  .tier-chip{font-size:10px;font-weight:600;padding:2px 8px;border-radius:5px;color:var(--tier,#fff);letter-spacing:.04em;text-transform:uppercase}
+  .tier-chip{color:var(--tier,#fff);border:1px solid color-mix(in srgb, var(--tier,#888) 55%, transparent);background:color-mix(in srgb, var(--tier,#888) 16%, transparent)}
+  .cell-hl{color:var(--accent-2)}
+  .empty-board{padding:40px 20px;text-align:center;color:var(--ink-faint);font-size:13.5px}
+
+  /* ---------- Footer ---------- */
+  footer{margin-top:56px;padding-top:18px;border-top:1px solid var(--line-soft);color:var(--ink-faint);font-size:12px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
+  footer .sep{color:var(--line)}
+
+  /* ---------- Modal ---------- */
+  .modal-backdrop{position:fixed;inset:0;background:rgba(5,6,9,.66);backdrop-filter:blur(4px);z-index:100;display:none;align-items:flex-start;justify-content:center;padding:8vh 20px 20px;overflow-y:auto}
+  .modal-backdrop.open{display:flex}
+  .modal{background:var(--panel);border:1px solid var(--line);border-radius:16px;width:100%;max-width:520px;box-shadow:var(--shadow);animation:pop .18s ease-out}
+  @keyframes pop{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .modal-head{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid var(--line-soft)}
+  .modal-head h3{font-family:var(--disp);font-size:18px;margin:0;letter-spacing:.05em;color:var(--ink)}
+  .modal-body{padding:20px 22px;display:flex;flex-direction:column;gap:14px}
+  .field{display:flex;flex-direction:column;gap:6px}
+  .field label{font-size:12.5px;color:var(--ink-dim);font-weight:500}
+  .field input,.field select{
+    background:var(--bg);border:1px solid var(--line);color:var(--ink);padding:10px 12px;border-radius:10px;font-size:14px;width:100%
+  }
+  .field input:focus,.field select:focus{border-color:var(--accent);outline:none}
+  .field .sub{font-size:11.5px;color:var(--ink-faint)}
+  .modal-foot{padding:16px 22px;border-top:1px solid var(--line-soft);display:flex;gap:10px;justify-content:flex-end;align-items:center;flex-wrap:wrap}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  .row>*{flex:1;min-width:120px}
+  .divider{height:1px;background:var(--line-soft);margin:6px 0}
+  .settings-help{font-size:12px;color:var(--ink-faint);line-height:1.6}
+  .kbd{font-family:var(--mono);font-size:11px;background:var(--bg-2);border:1px solid var(--line);padding:1px 5px;border-radius:4px}
+
+  /* ---------- Toast ---------- */
+  .toasts{position:fixed;right:18px;bottom:18px;z-index:200;display:flex;flex-direction:column;gap:10px;max-width:340px}
+  .toast{background:var(--panel-2);border:1px solid var(--line);border-left:3px solid var(--pos);border-radius:10px;padding:12px 16px;font-size:13px;color:var(--ink);box-shadow:var(--shadow);animation:slide .22s ease-out;display:flex;gap:10px;align-items:flex-start}
+  .toast.err{border-left-color:var(--neg)}
+  .toast.warn{border-left-color:var(--warn)}
+  .toast .x{margin-left:auto;cursor:pointer;color:var(--ink-faint);border:none;background:none;font-size:14px;line-height:1}
+  @keyframes slide{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  .hidden{display:none !important}
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:.01ms !important;transition-duration:.01ms !important}
+    .spark-line{animation:none;stroke-dashoffset:0}
+  }
+  @media (max-width:640px){
+    .roster{grid-template-columns:1fr}
+    .top-inner{padding:12px 14px}
+    .brand .sub{display:none}
+    .summary{grid-template-columns:repeat(2,1fr)}
+    .rank-zone{gap:12px}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-inner">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+        <path d="M20 3 L34 11 V29 L20 37 L6 29 V11 Z" fill="none" stroke="#FF6B35" stroke-width="2.4" stroke-linejoin="round"/>
+        <path d="M20 9 L30 15 V25 L20 31 L10 25 V15 Z" fill="none" stroke="#FFB000" stroke-width="1.6" stroke-linejoin="round" opacity=".9"/>
+        <path d="M20 15 L25 18 V22 L20 25 L15 22 V18 Z" fill="#FF6B35"/>
+      </svg>
+      <div>
+        <h1><span class="apex">APEX</span> 小队追踪</h1>
+        <div class="sub">SquadTracker · 段位与战绩</div>
+      </div>
+    </div>
+    <div class="top-spacer"></div>
+    <button class="api-dot" id="apiDotBtn" title="API 状态(点击设置)">
+      <span class="dot idle" id="apiDot"></span><span id="apiDotText">未连接</span>
+    </button>
+    <button class="icon-btn" id="openSettingsBtn" title="设置" aria-label="设置">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- Setup / no API key -->
+  <section class="setup" id="setupBanner">
+    <h2>连接 Apex 数据源</h2>
+    <p id="setupDesc">Apex 官方未开放战绩接口。本工具默认通过 <b>Mozambique API</b>(apexlegendsstatus.com 维护的社区接口,支持浏览器直连)获取排位与生涯数据。填一个免费 API Key 即可开始,数据全部保存在本机浏览器。</p>
+    <form id="keyForm">
+      <select id="keySource" class="ctl" style="padding:11px 12px" title="数据源">
+        <option value="mozambique">Mozambique API(推荐,浏览器直连)</option>
+        <option value="tracker">Tracker.gg(需配置代理)</option>
+      </select>
+      <input type="password" id="keyInput" placeholder="粘贴你的 API Key…" autocomplete="off">
+      <button class="btn primary" type="submit" id="keySaveBtn">保存并连接</button>
+      <a class="btn ghost" id="keyLink" href="https://apexlegendsstatus.com" target="_blank" rel="noopener">获取免费 Key ↗</a>
+    </form>
+    <div class="hint" id="setupHint">没有 Key 时,可以用下方的「载入演示数据」先体验界面;Key 会自动缓存请求,避免浪费免费额度。</div>
+  </section>
+
+  <!-- Toolbar -->
+  <div class="toolbar" id="toolbar">
+    <div class="search-box">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      <input type="search" id="searchInput" placeholder="搜索队友 / 平台 ID…">
+    </div>
+    <select class="ctl" id="platformFilter" title="按平台筛选">
+      <option value="">全部平台</option>
+      <option value="origin">EA / Origin</option>
+      <option value="psn">PlayStation</option>
+      <option value="xbl">Xbox</option>
+      <option value="steam">Steam</option>
+      <option value="nintendo">Switch</option>
+    </select>
+    <select class="ctl" id="sortSelect" title="排序方式">
+      <option value="rank">按排位</option>
+      <option value="kd">按 K/D</option>
+      <option value="kills">按击杀</option>
+      <option value="damage">按伤害</option>
+      <option value="wins">按胜场</option>
+      <option value="level">按等级</option>
+    </select>
+    <button class="btn" id="refreshAllBtn" title="同步全部(跳过未过期缓存)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+      同步全部
+    </button>
+    <button class="btn primary" id="addFriendBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      添加队友
+    </button>
+  </div>
+
+  <!-- Summary -->
+  <div class="summary" id="summary"></div>
+
+  <!-- Roster -->
+  <div class="section-title"><h3><b>队友面板</b></h3><span class="count" id="rosterCount"></span></div>
+  <div class="roster" id="roster"></div>
+
+  <!-- Leaderboard -->
+  <div class="section-title"><h3><b>战力排行</b></h3><span class="count">点击表头切换排序</span></div>
+  <div class="board"><div class="board-scroll"><table id="boardTable"></table></div></div>
+
+  <footer>
+    <span>数据来源:<a href="https://apexlegendsstatus.com" target="_blank" rel="noopener">Mozambique API</a>(apexlegendsstatus.com)</span>
+    <span class="sep">·</span>
+    <span>所有数据保存在本地浏览器</span>
+    <span class="sep">·</span>
+    <button class="mini-btn" style="width:auto;padding:0 8px;height:24px" id="demoBtn">载入演示数据</button>
+    <button class="mini-btn" style="width:auto;padding:0 8px;height:24px" id="clearDemoBtn" title="移除演示数据">清除演示</button>
+  </footer>
+</main>
+
+<!-- Add friend modal -->
+<div class="modal-backdrop" id="addModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="addTitle">
+    <div class="modal-head"><h3 id="addTitle">添加队友</h3><button class="icon-btn modal-close" data-close="addModal" aria-label="关闭"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+    <form id="addForm">
+      <div class="modal-body">
+        <div class="field">
+          <label for="addAlias">显示名(备注)</label>
+          <input type="text" id="addAlias" placeholder="例如:阿伟 / 车队指挥" autocomplete="off">
+          <div class="sub">留空则用平台 ID</div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="addPlatform">平台</label>
+            <select id="addPlatform">
+              <option value="origin">EA / Origin</option>
+              <option value="steam">Steam</option>
+              <option value="psn">PlayStation</option>
+              <option value="xbl">Xbox</option>
+              <option value="nintendo">Switch</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="addUid">平台用户名 / ID</label>
+            <input type="text" id="addUid" placeholder="例如 Not_So_Swift" required autocomplete="off">
+            <div class="sub">与平台账号一致,EA 用账号名(非邮箱)</div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn modal-close" data-close="addModal">取消</button>
+        <button type="submit" class="btn primary">添加并获取数据</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Settings modal -->
+<div class="modal-backdrop" id="settingsModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+    <div class="modal-head"><h3 id="setTitle">设置</h3><button class="icon-btn modal-close" data-close="settingsModal" aria-label="关闭"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+    <div class="modal-body">
+      <div class="field">
+        <label for="setSource">数据源</label>
+        <select id="setSource">
+          <option value="mozambique">Mozambique API(推荐,浏览器直连)</option>
+          <option value="tracker">Tracker.gg(需代理)</option>
+        </select>
+        <div class="sub" id="setSourceHint"></div>
+      </div>
+      <div class="field">
+        <label for="setKey">API Key</label>
+        <input type="password" id="setKey" placeholder="粘贴你的 API Key" autocomplete="off">
+        <div class="sub" id="setKeyHint"></div>
+      </div>
+      <div class="field">
+        <label for="setProxy">CORS 代理 / 中继地址(可选)</label>
+        <div style="display:flex;gap:8px;align-items:center">
+          <input type="text" id="setProxy" placeholder="例如 https://corsproxy.io/?url= 或你自己的代理" autocomplete="off" style="flex:1">
+          <button class="btn" id="clearProxyBtn" type="button" style="padding:8px 12px" title="清空代理,恢复直连">清空</button>
+        </div>
+        <div class="sub">仅 Tracker.gg 需要;Mozambique 已支持浏览器直连。若直连失败,应用会自动尝试免费中继(allorigins/corsproxy),一般无需手动填写。</div>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label for="setTtl">缓存时长</label>
+          <select id="setTtl">
+            <option value="5">5 分钟</option>
+            <option value="10">10 分钟</option>
+            <option value="30">30 分钟</option>
+            <option value="60">1 小时</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="testHandle">测试 Key(随意填一个玩家 ID)</label>
+          <input type="text" id="testHandle" placeholder="平台用户名" autocomplete="off">
+        </div>
+      </div>
+      <button class="btn" id="testKeyBtn" style="align-self:flex-start">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0 3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+        测试 Key
+      </button>
+      <button class="btn" id="diagBtn" style="align-self:flex-start">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M4.9 4.9l2.1 2.1m10 10 2.1 2.1m0-14.2-2.1 2.1m-10 10-2.1 2.1"/></svg>
+        连接诊断
+      </button>
+      <div id="diagResult" style="font-size:12px;color:var(--ink-dim);line-height:1.7;white-space:pre-wrap"></div>
+      <div class="divider"></div>
+      <div class="field">
+        <label>数据管理</label>
+        <div class="row">
+          <button class="btn" id="exportJsonBtn">导出 JSON 备份</button>
+          <button class="btn" id="importJsonBtn">导入备份</button>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button class="btn" id="exportCsvBtn">导出队友 CSV</button>
+          <button class="btn" id="importCsvBtn">从 CSV 导入队友</button>
+          <button class="btn danger" id="wipeBtn" style="color:var(--neg)">清空全部数据</button>
+        </div>
+        <input type="file" id="importJsonFile" accept=".json" class="hidden">
+        <input type="file" id="importCsvFile" accept=".csv,.txt" class="hidden">
+      </div>
+      <div class="settings-help">
+        提示:数据仅保存在此浏览器的 <span class="kbd">localStorage</span> 中,更换设备或清除浏览器数据前请先导出备份。
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+
+<script>
+/* ============================================================
+   APEX 小队追踪 · SquadTracker
+   单文件应用:好友段位/战绩追踪,数据源 Tracker.gg Apex API v2
+   ============================================================ */
+
+'use strict';
+
+/* ---------- 常量 ---------- */
+const LS_KEY = 'apex-squad-state-v2';
+
+const PLATFORMS = {
+  origin:   'EA / Origin',
+  psn:      'PlayStation',
+  xbl:      'Xbox',
+  steam:    'Steam',
+  nintendo: 'Switch'
+};
+
+const RANK_TIERS = [
+  { re: /rookie/i,   label: '新秀',   color: '#8E9BAA' },
+  { re: /bronze/i,   label: '青铜',   color: '#B08D57' },
+  { re: /silver/i,   label: '白银',   color: '#C9D0DA' },
+  { re: /gold/i,     label: '黄金',   color: '#F0C53E' },
+  { re: /platinum/i, label: '白金',   color: '#55C9C9' },
+  { re: /diamond/i,  label: '钻石',   color: '#B15FDD' },
+  { re: /master/i,   label: '大师',   color: '#E0644D' },
+  { re: /predator/i, label: '猎杀者', color: '#FF2D2D' }
+];
+const ROMAN = ['', 'I', 'II', 'III', 'IV'];
+
+/* 数据源配置 */
+const DATA_SOURCES = {
+  mozambique: {
+    label: 'Mozambique API',
+    keyLabel: 'Mozambique API Key',
+    keyUrl: 'https://apexlegendsstatus.com',
+    keyHint: '在 apexlegendsstatus.com 注册登录后,页面顶部「Dev/API」或账号设置里可复制免费 Key。',
+    base: 'https://api.mozambiquehe.re',
+    desc: 'apexlegendsstatus.com 维护的社区接口,支持浏览器直连(CORS 已开放),推荐使用。'
+  },
+  tracker: {
+    label: 'Tracker.gg',
+    keyLabel: 'Tracker.gg API Key',
+    keyUrl: 'https://tracker.gg/developers',
+    keyHint: '在 tracker.gg/developers 登录后免费获取(TRN-Api-Key),约 250 次请求/小时。注意:该接口目前没有 CORS 头且带 Cloudflare 反爬,浏览器直连几乎必失败,必须配合代理使用。',
+    base: 'https://public-api.tracker.gg/v2/apex/standard/profile',
+    desc: '第三方追踪站 Tracker.gg 的接口。2025 年起加了 Cloudflare 反爬且无 CORS,纯浏览器基本不可用,仅在你配置了可用代理时选择。'
+  }
+};
+
+/* Mozambique 平台代号(app 内平台 -> API 平台) */
+const MOZ_PLATFORM = { origin: 'PC', steam: 'PC', psn: 'PS4', xbl: 'X1', nintendo: 'SWITCH' };
+
+/* ---------- 状态 ---------- */
+let state = {
+  apiKey: '',
+  settings: { proxy: '', ttlMinutes: 10, dataSource: 'mozambique' },
+  friends: []
+};
+
+/* ---------- 小工具 ---------- */
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => (
+    { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+  ));
+}
+function fmt(n) {
+  if (n == null || isNaN(n)) return '—';
+  return Number(n).toLocaleString('en-US');
+}
+function compact(n) {
+  if (n == null || isNaN(n)) return '—';
+  const v = Number(n);
+  if (Math.abs(v) >= 1e9) return (v / 1e9).toFixed(2).replace(/\.0+$/, '') + 'B';
+  if (Math.abs(v) >= 1e6) return (v / 1e6).toFixed(2).replace(/\.0+$/, '') + 'M';
+  if (Math.abs(v) >= 1e3) return (v / 1e3).toFixed(1).replace(/\.0$/, '') + 'K';
+  return String(Math.round(v));
+}
+function fmtAge(ts) {
+  if (!ts) return '从未更新';
+  const s = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+  if (s < 60) return s + ' 秒前';
+  const m = Math.floor(s / 60);
+  if (m < 60) return m + ' 分钟前';
+  const h = Math.floor(m / 60);
+  if (h < 24) return h + ' 小时前';
+  return Math.floor(h / 24) + ' 天前';
+}
+function fmtTime(ts) {
+  if (!ts) return '—';
+  const d = new Date(ts);
+  const pad = x => String(x).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+function genId() {
+  return 'f_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+}
+function tierFor(rankName) {
+  const r = RANK_TIERS.find(t => t.re.test(String(rankName || '')));
+  return r ? r : null;
+}
+function tierColor(rankName) {
+  const t = tierFor(rankName);
+  return t ? t.color : '#6B7280';
+}
+
+/* ---------- 存储 ---------- */
+function save() {
+  try {
+    localStorage.setItem(LS_KEY, JSON.stringify(state));
+  } catch (e) {
+    console.warn('保存失败', e);
+  }
+}
+function load() {
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      state = Object.assign(state, parsed);
+      state.settings = Object.assign({ proxy: '', ttlMinutes: 10, dataSource: 'mozambique' }, parsed.settings || {});
+      state.friends = Array.isArray(parsed.friends) ? parsed.friends : [];
+    }
+  } catch (e) {
+    console.warn('读取失败,使用空状态', e);
+    state = { apiKey: '', settings: { proxy: '', ttlMinutes: 10, dataSource: 'mozambique' }, friends: [] };
+  }
+}
+
+/* ---------- Toast ---------- */
+function toast(msg, type) {
+  const box = document.getElementById('toasts');
+  const el = document.createElement('div');
+  el.className = 'toast' + (type === 'error' ? ' err' : type === 'warn' ? ' warn' : '');
+  el.innerHTML = `<span>${esc(msg)}</span><button class="x" aria-label="关闭">✕</button>`;
+  el.querySelector('.x').onclick = () => el.remove();
+  box.appendChild(el);
+  setTimeout(() => el.remove(), 4200);
+}
+
+/* ============================================================
+   API 数据解析(防御式:按 key / displayName 双重匹配)
+   ============================================================ */
+function statsIndex(seg) {
+  const map = new Map();
+  if (!seg || !seg.stats) return map;
+  for (const [k, s] of Object.entries(seg.stats)) {
+    if (s && typeof s === 'object' && ('displayValue' in s || 'value' in s)) {
+      map.set(String(k).toLowerCase(), s);
+    }
+  }
+  return map;
+}
+function getStat(stats, keys, labelRe) {
+  for (const k of keys) {
+    const hit = stats.get(k);
+    if (hit) return hit;
+  }
+  if (labelRe) {
+    for (const s of stats.values()) {
+      const dn = String(s.displayName || '');
+      if (labelRe.test(dn)) return s;
+    }
+  }
+  return null;
+}
+function toNum(s, scale) {
+  if (!s) return null;
+  let v = parseFloat(s.value);
+  if (isNaN(v)) v = parseFloat(String(s.displayValue || '').replace(/[^\d.\-+]/g, ''));
+  if (isNaN(v)) return null;
+  const sc = scale || 1;
+  return Math.round(v * sc * 100) / 100;
+}
+function toStr(s) {
+  if (!s) return null;
+  const v = String(s.displayValue ?? s.value ?? '');
+  return v || null;
+}
+
+/* 把 API JSON 规整成统一结构 */
+function normalizeStats(json) {
+  const d = (json && json.data) || {};
+  const pInfo = d.platformInfo || {};
+  const segs = Array.isArray(d.segments) ? d.segments : [];
+  const playerSeg = segs.find(s => (s.type || '').toLowerCase() === 'player')
+                 || segs.find(s => (s.type || '').toLowerCase() === 'overview')
+                 || segs[0];
+  const stats = statsIndex(playerSeg);
+
+  const out = {
+    platformUser: pInfo.platformUserHandle || pInfo.platformUserIdentifier || null,
+    avatarUrl: pInfo.platformUserAvatar || pInfo.avatarUrl || null,
+    expiryDate: d.expiryDate || null
+  };
+
+  /* --- 排位:先查 platformInfo.rank,再查 segment stats --- */
+  let rk = pInfo.rank && typeof pInfo.rank === 'object' ? pInfo.rank : null;
+  out.rankName = rk ? (rk.rankName || rk.name || null) : null;
+  out.rankDiv  = rk ? (rk.rankDiv  || rk.division || null) : null;
+  out.rankScore= rk ? toNum({ value: rk.rankScore ?? rk.score }, 1) : null;
+  out.rankImg  = rk ? (rk.rankImg || rk.img || null) : null;
+
+  const stRankName = getStat(stats, ['rankname', 'rank_name'], /^rank\s*name/i);
+  const stRankDiv  = getStat(stats, ['rankdiv', 'rank_division'], /^rank\s*(div|division)/i);
+  const stRankScore= getStat(stats, ['rankscore', 'rank_score', 'rank', 'rp'], /^rank\s*score|^rp\b|^排位/i);
+  const stRankImg  = getStat(stats, ['rankimg', 'rank_img'], /^rank\s*img/i);
+  const stLadder   = getStat(stats, ['ladderscore', 'ladder_score'], /^ladder\s*score/i);
+
+  out.rankName  = out.rankName  || toStr(stRankName);
+  out.rankDiv   = out.rankDiv   || toStr(stRankDiv);
+  out.rankScore = out.rankScore != null ? out.rankScore : toNum(stRankScore, 1);
+  out.rankImg   = out.rankImg   || toStr(stRankImg);
+  out.ladderScore = toNum(stLadder, 1);
+
+  /* --- 生涯数据 --- */
+  const L = (keys, re) => getStat(stats, keys, re);
+  out.level        = toNum(L(['level'], /^level$/i));
+  out.kills        = toNum(L(['kills'], /^kills$/i));
+  out.damage       = toNum(L(['damage'], /^damage$/i));
+  out.wins         = toNum(L(['wins'], /^wins$/i));
+  out.kd           = toNum(L(['kdratio', 'kd'], /^kd\b|^kd\s*ratio/i), 100) / 100;
+  out.headshots    = toNum(L(['headshots'], /^headshots$/i));
+  out.top3         = toNum(L(['top3'], /^top\s*3/i));
+  out.top5         = toNum(L(['top5'], /^top\s*5/i));
+  out.matches      = toNum(L(['matchesplayed', 'gamesplayed', 'matches'], /^(matches|games)\s*played|^matches$/i));
+  out.kpm          = toNum(L(['killspermatch', 'killspermatch'], /^kills\s*per\s*match/i), 100) / 100;
+  out.dpm          = toNum(L(['damagepermatch', 'damagepermatch'], /^damage\s*per\s*match/i));
+  out.winPercent   = toNum(L(['winpercent', 'win_percent'], /^win\s*%|^win\s*percent/i), 100) / 100;
+  out.killsAsLeader= toNum(L(['killsasjumpmaster', 'killsasjumpmaster'], /^kills\s*as\s*jump/i), 1);
+
+  return out;
+}
+
+/* 取某好友最近一次快照 */
+function latestSnap(friend) {
+  return friend.snapshots && friend.snapshots.length ? friend.snapshots[friend.snapshots.length - 1] : null;
+}
+function rpSeries(friend) {
+  return (friend.snapshots || [])
+    .map(s => ({ t: s.t, v: s.rankScore != null ? s.rankScore : 0 }))
+    .filter(p => p.v > 0);
+}
+
+/* ============================================================
+   API 客户端(数据源分发)
+   ============================================================ */
+class ApiError extends Error {
+  constructor(code, message) {
+    super(message);
+    this.code = code;
+  }
+}
+
+function currentSource() {
+  const s = state.settings.dataSource;
+  return DATA_SOURCES[s] ? s : 'mozambique';
+}
+function currentSourceLabel() {
+  return DATA_SOURCES[currentSource()].label;
+}
+
+/* 中继器(当用户网络直连 API 不通时自动降级;均为免费公开 CORS 代理) */
+const RELAYS = [
+  { name: 'allorigins', url: u => 'https://api.allorigins.win/raw?url=' + encodeURIComponent(u) },
+  { name: 'corsproxy',  url: u => 'https://corsproxy.io/?url=' + encodeURIComponent(u) }
+];
+
+/* 当页面由本地服务器(server.js)提供服务时,自动经由同源 /proxy 转发,绕开 CORS 与直连问题 */
+function localServerProxyUrl(direct) {
+  try {
+    if (typeof location !== 'undefined' && /^https?:$/.test(location.protocol)) {
+      const host = location.hostname || '';
+      if (host === 'localhost' || host === '127.0.0.1') {
+        return location.origin + '/proxy?url=' + encodeURIComponent(direct);
+      }
+    }
+  } catch (e) { /* 非浏览器环境 */ }
+  return null;
+}
+
+/* 生成候选请求地址:配置的代理 -> 本地服务器代理 -> 直连 -> 中继
+   relaySuffix:中继 URL 附加的认证参数(如 Tracker 的 TRN-Api-Key) */
+function candidateUrls(base, path, relaySuffix) {
+  const direct = base + path;
+  const out = [];
+  const p = (state.settings.proxy || '').trim();
+  if (p) out.push(p.includes('?url=') ? p.replace(/\/+$/, '') + encodeURIComponent(direct) : p.replace(/\/+$/, '') + path);
+  const local = localServerProxyUrl(direct);
+  if (local) out.push(local);
+  out.push(direct);
+  const sfx = relaySuffix || '';
+  for (const r of RELAYS) out.push(r.url(direct + sfx));
+  return out;
+}
+
+/* 顺序尝试多个地址,全部失败才抛 NET;返回首个成功(或首个非网络失败)的响应 */
+async function fetchWithFallback(urls, headers) {
+  let netErrors = [];
+  for (const url of urls) {
+    try {
+      const res = await fetch(url, { headers });
+      return res;
+    } catch (e) {
+      netErrors.push(url.split('/')[2] || url);
+    }
+  }
+  const proxyNote = (state.settings.proxy || '').trim()
+    ? '已配置代理 ' + state.settings.proxy.trim() + ' 但仍不通,可先在设置里清空代理再试。'
+    : '未配置代理。';
+  const servedLocal = localServerProxyUrl('x') ? '检测到本机服务器,应能正常转发。' : '';
+  throw new ApiError('NET',
+    '网络请求失败,已依次尝试 ' + netErrors.join(' → ') + '。' + proxyNote +
+    '若你是在预览面板/内嵌视图中打开本页,请改用真实浏览器(双击 index.html 或运行 server.js 后打开 http://localhost:8000)。' +
+    '若真实浏览器也全失败,则是本机网络到该 API 受限,可配置一个 CORS 中继地址。' + servedLocal);
+}
+
+/* ---------- Mozambique 数据源 ---------- */
+async function fetchMozambique(friend) {
+  const plat = MOZ_PLATFORM[friend.platform] || 'PC';
+  const path = `/bridge.php?auth=${encodeURIComponent(state.apiKey)}&player=${encodeURIComponent(friend.uid)}&platform=${plat}`;
+  const res = await fetchWithFallback(candidateUrls(DATA_SOURCES.mozambique.base, path), { 'Accept': 'application/json' });
+  const text = await res.text().catch(() => '');
+  if (res.status === 401 || res.status === 403) {
+    if (res.status === 403 && /player|not\s*found/i.test(text) && !/key/i.test(text)) {
+      throw new ApiError('NF', '未找到该玩家,请核对平台与用户名');
+    }
+    throw new ApiError('AUTH', 'API Key 无效或未激活 (HTTP ' + res.status + '),请到 apexlegendsstatus.com 核对。');
+  }
+  if (res.status === 404) throw new ApiError('NF', '未找到该玩家,请核对平台与用户名 (HTTP 404)');
+  if (res.status === 429) throw new ApiError('LIMIT', '请求过于频繁,已达额度上限,稍后再试 (HTTP 429)');
+  if (!res.ok) throw new ApiError('HTTP', `请求失败 (HTTP ${res.status})`);
+  let json = null;
+  try { json = JSON.parse(text); } catch (e) { /* 非 JSON 则走下方判断 */ }
+  if (json && (json.Error || json.error)) {
+    const msg = String(json.Error || json.error);
+    if (/key|auth/i.test(msg)) throw new ApiError('AUTH', 'API Key 无效: ' + msg);
+    if (/not\s*found|unknown/i.test(msg)) throw new ApiError('NF', '未找到该玩家,请核对平台与用户名');
+    throw new ApiError('API', msg);
+  }
+  if (!json || !json.global) throw new ApiError('EMPTY', '返回数据为空,该玩家可能设置了隐私或数据暂未收录。');
+  return normalizeMozambique(json);
+}
+
+/* ---------- Tracker.gg 数据源 ---------- */
+async function fetchTracker(friend) {
+  const path = `/${encodeURIComponent(friend.platform)}/${encodeURIComponent(friend.uid)}`;
+  const keyParam = 'TRN-Api-Key=' + encodeURIComponent(state.apiKey);
+  // 中继转发自定义请求头可能被剥离,故在中继地址上附加 key 查询参数
+  const urls = candidateUrls(DATA_SOURCES.tracker.base, path, '?' + keyParam);
+  const res = await fetchWithFallback(urls, { 'TRN-Api-Key': state.apiKey, 'Accept': 'application/json' });
+  if (res.status === 403) throw new ApiError('AUTH', 'API Key 无效、已过期或达到频率限制,或该接口反爬拦截 (HTTP 403)');
+  if (res.status === 404) throw new ApiError('NF', '未找到该玩家,请核对平台与用户名 (HTTP 404)');
+  if (res.status === 429) throw new ApiError('LIMIT', '请求过于频繁,已达额度上限 (HTTP 429)');
+  if (!res.ok) throw new ApiError('HTTP', `请求失败 (HTTP ${res.status})`);
+  let json;
+  try { json = await res.json(); }
+  catch (e) { throw new ApiError('BADJSON', '返回内容无法解析,可能被代理或反爬拦截。'); }
+  if (json && Array.isArray(json.errors) && json.errors.length) {
+    const e = json.errors[0];
+    if (/not\s*found/i.test(e.message || '')) throw new ApiError('NF', '未找到该玩家,请核对平台与用户名');
+    throw new ApiError('API', e.message || 'API 返回错误');
+  }
+  if (!json || !json.data) throw new ApiError('EMPTY', '返回数据为空');
+  return normalizeStats(json);
+}
+
+async function fetchProfile(friend) {
+  if (!state.apiKey) throw new ApiError('NO_KEY', `尚未设置 ${currentSourceLabel()} 的 API Key`);
+  return currentSource() === 'tracker' ? fetchTracker(friend) : fetchMozambique(friend);
+}
+
+/* Mozambique /bridge 响应 -> 统一快照结构 */
+function normalizeMozambique(json) {
+  const g = json.global || {};
+  const total = (g.total && typeof g.total === 'object') ? g.total : (json.total || {});
+  const rank = (g.rank && typeof g.rank === 'object') ? g.rank : (json.rank || {});
+
+  const statNum = (o) => {
+    if (o == null) return null;
+    if (typeof o === 'number') return o;
+    if (typeof o === 'object') {
+      if ('value' in o) { const v = parseFloat(o.value); return isNaN(v) ? null : v; }
+      return null;
+    }
+    const v = parseFloat(String(o).replace(/[^\d.\-+]/g, ''));
+    return isNaN(v) ? null : v;
+  };
+  const statStr = (o) => {
+    if (o == null) return null;
+    if (typeof o === 'string') return o || null;
+    if (typeof o === 'object') return o.name || o.displayName || o.tierName || null;
+    return String(o) || null;
+  };
+
+  const kills = statNum(total.kills);
+  const damage = statNum(total.damage);
+  const wins = statNum(total.wins);
+  const headshots = statNum(total.headshots);
+  const matches = statNum(total.matches) || statNum(total.matchesPlayed) || statNum(total.gamesPlayed);
+  const rankScore = statNum(rank.rankScore);
+  const kd = (kills != null && matches != null && wins != null)
+    ? Math.round(kills / Math.max(matches - wins, 1) * 100) / 100
+    : null;
+  const kpm = (kills != null && matches) ? Math.round(kills / matches * 100) / 100 : null;
+  const dpm = (damage != null && matches) ? Math.round(damage / matches) : null;
+  const winPercent = (wins != null && matches) ? Math.round(wins / matches * 10000) / 100 : null;
+
+  return {
+    platformUser: g.name || null,
+    avatarUrl: g.avatar || null,
+    expiryDate: null,
+    rankName: statStr(rank.rankName) || statStr(rank.tierName),
+    rankDiv: statNum(rank.rankDiv),
+    rankScore,
+    rankImg: statStr(rank.rankImg),
+    ladderScore: null,
+    level: statNum(g.level),
+    kills, damage, wins, kd, headshots,
+    top3: null, top5: null, matches,
+    kpm, dpm, winPercent, killsAsLeader: null
+  };
+}
+
+/* ---------- 刷新 ---------- */
+async function refreshFriend(friend, force) {
+  if (!state.apiKey) {
+    toast(`请先在「设置」中填入 ${currentSourceLabel()} 的 API Key`, 'warn');
+    openSettingsModal();
+    return;
+  }
+  const ttl = Math.max(1, state.settings.ttlMinutes || 10) * 60000;
+  if (!force && friend.updatedAt && (Date.now() - friend.updatedAt) < ttl && !friend.error) {
+    toast(`「${friend.alias}」数据仍是新的,已跳过(可点卡片刷新强制更新)`, 'warn');
+    return;
+  }
+  friend.loading = true;
+  friend.error = null;
+  save(); render();
+  try {
+    const ns = await fetchProfile(friend);
+    ns.t = Date.now();
+    pushSnapshot(friend, ns);
+    friend.platformUser = ns.platformUser || friend.platformUser;
+    friend.avatarUrl = ns.avatarUrl || friend.avatarUrl;
+    friend.updatedAt = Date.now();
+    friend.expiryDate = ns.expiryDate || null;
+    setApiStatus(true);
+    toast(`已更新 「${friend.alias}」`);
+  } catch (e) {
+    friend.error = e.userMessage || e.message;
+    setApiStatus(false);
+    toast(`更新 「${friend.alias}」失败:${friend.error}`, 'error');
+  } finally {
+    friend.loading = false;
+    save(); render();
+  }
+}
+
+function pushSnapshot(friend, snap) {
+  if (!Array.isArray(friend.snapshots)) friend.snapshots = [];
+  const last = friend.snapshots[friend.snapshots.length - 1];
+  // 去重:与上次几乎相同且间隔 < 30 分钟,只更新时间戳
+  const same = last
+    && last.rankScore === snap.rankScore
+    && last.rankName === snap.rankName
+    && last.rankDiv === snap.rankDiv
+    && last.kills === snap.kills
+    && last.kd === snap.kd;
+  if (same && snap.t - last.t < 30 * 60000) {
+    last.t = snap.t;
+    return;
+  }
+  friend.snapshots.push(snap);
+  if (friend.snapshots.length > 500) friend.snapshots = friend.snapshots.slice(-500);
+}
+
+async function refreshAll(force) {
+  const visible = filteredFriends();
+  if (!visible.length) { toast('还没有队友,先添加或载入演示数据', 'warn'); return; }
+  if (!state.apiKey) { toast(`请先在「设置」中填入 ${currentSourceLabel()} 的 API Key`, 'warn'); openSettingsModal(); return; }
+  let done = 0, err = 0;
+  toast(`开始同步 ${visible.length} 位队友…`);
+  for (const f of visible) {
+    await refreshFriend(f, force);
+    if (f.error) err++; else done++;
+    if (f.loading) { /* wait */ }
+    if (force) await sleep(1200); // 降低频率限制风险
+  }
+  toast(`同步完成:成功 ${done} 位,失败 ${err} 位` + (err ? ',点开卡片可看原因' : ''), err ? 'error' : '');
+}
+
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+function setApiStatus(ok) {
+  const dot = document.getElementById('apiDot');
+  const txt = document.getElementById('apiDotText');
+  dot.className = 'dot ' + (ok ? 'ok' : 'bad');
+  txt.textContent = ok ? 'API 已连接' : 'API 出错';
+}
+
+/* ============================================================
+   快照历史 / 走势
+   ============================================================ */
+function deltaOf(friend) {
+  const snaps = friend.snapshots || [];
+  if (snaps.length < 2) return null;
+  const cur = snaps[snaps.length - 1];
+  const prev = snaps[snaps.length - 2];
+  if (cur.rankScore == null || prev.rankScore == null) return null;
+  const d = cur.rankScore - prev.rankScore;
+  if (d === 0) return 0;
+  return d;
+}
+
+function sparkline(points, color) {
+  if (!points || points.length < 1) return '';
+  const w = 360, h = 54, padY = 8;
+  const min = Math.min(...points), max = Math.max(...points);
+  const range = (max - min) || 1;
+  const step = w / Math.max(points.length - 1, 1);
+  const coords = points.map((v, i) => [
+    +(i * step).toFixed(1),
+    +(h - padY - ((v - min) / range) * (h - padY * 2)).toFixed(1)
+  ]);
+  const line = coords.map(([x, y], i) => `${i ? 'L' : 'M'}${x},${y}`).join(' ');
+  const area = `${line} L${w},${h} L0,${h} Z`;
+  const gid = 'sg' + Math.random().toString(36).slice(2, 8);
+  const last = coords[coords.length - 1];
+  return `<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" role="img" aria-label="RP 历史走势">
+    <defs>
+      <linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="${color}" stop-opacity=".30"/>
+        <stop offset="1" stop-color="${color}" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    <path d="${area}" fill="url(#${gid})"/>
+    <path d="${line}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" class="spark-line" pathLength="100"/>
+    <circle cx="${last[0]}" cy="${last[1]}" r="3" fill="${color}"/>
+  </svg>`;
+}
+
+/* ============================================================
+   演示数据
+   ============================================================ */
+function demoSnapshot(t, rp, rankName, rankDiv, kills, damage, wins, kd, level) {
+  return {
+    t, rankScore: rp, rankName, rankDiv, rankImg: null,
+    kills, damage, wins, kd, level,
+    headshots: Math.round(kills * 0.16),
+    top3: Math.round(wins * 1.9), top5: Math.round(wins * 3.1),
+    matches: Math.round(wins * 4.2), kpm: +(kills / (wins * 4.2)).toFixed(2),
+    dpm: Math.round(damage / (wins * 4.2)), winPercent: +(100 / 4.2).toFixed(1)
+  };
+}
+
+function buildDemoFriend(alias, platform, uid, opts) {
+  const { startRp, endRp, rankName, rankDiv, kills, damage, wins, kd, level } = opts;
+  const steps = 8;
+  const now = Date.now();
+  const snapshots = [];
+  for (let i = 0; i < steps; i++) {
+    const k = i / (steps - 1);
+    const rp = Math.round(startRp + (endRp - startRp) * k);
+    const progress = i / (steps - 1);
+    const t = now - (steps - 1 - i) * 3.5 * 86400000;
+    snapshots.push(demoSnapshot(t, rp, rankName, rankDiv,
+      Math.round(kills * progress * 0.82),
+      Math.round(damage * progress * 0.82),
+      Math.round(wins * progress * 0.82),
+      +(kd * (1 + progress * 0.12)).toFixed(2),
+      Math.round(level * (0.6 + progress * 0.4))));
+  }
+  return {
+    id: genId(), alias, platform, uid,
+    snapshots,
+    updatedAt: snapshots[snapshots.length - 1].t,
+    error: null, loading: false,
+    demo: true
+  };
+}
+
+function loadDemo() {
+  if (state.friends.some(f => f.demo)) { toast('演示数据已存在', 'warn'); render(); return; }
+  state.friends.push(
+    buildDemoFriend('阿伟', 'origin', 'not_so_swift', {
+      startRp: 3200, endRp: 9240, rankName: 'Platinum', rankDiv: 2,
+      kills: 18450, damage: 4120000, wins: 610, kd: 1.83, level: 420
+    }),
+    buildDemoFriend('Momo', 'steam', 'momo_chan', {
+      startRp: 2400, endRp: 11200, rankName: 'Diamond', rankDiv: 1,
+      kills: 22300, damage: 5280000, wins: 720, kd: 2.31, level: 512
+    }),
+    buildDemoFriend('老陈', 'psn', 'Chen_PS', {
+      startRp: 0, endRp: 13600, rankName: 'Apex Predator', rankDiv: null,
+      kills: 31800, damage: 7780000, wins: 945, kd: 2.87, level: 601
+    }),
+    buildDemoFriend('小鱼', 'xbl', 'xiaoyu_x', {
+      startRp: 1400, endRp: 6800, rankName: 'Gold', rankDiv: 1,
+      kills: 8300, damage: 1980000, wins: 302, kd: 1.42, level: 268
+    }),
+    buildDemoFriend('Nova', 'origin', 'nova_reaper', {
+      startRp: 5200, endRp: 8840, rankName: 'Platinum', rankDiv: 3,
+      kills: 12900, damage: 3010000, wins: 433, kd: 1.66, level: 355
+    }),
+    buildDemoFriend('Kai', 'steam', 'kai_br', {
+      startRp: 0, endRp: 0, rankName: 'Rookie', rankDiv: null,
+      kills: 2200, damage: 540000, wins: 61, kd: 0.94, level: 120
+    })
+  );
+  save(); render();
+  toast('已载入 6 位演示队友(数据为虚构,仅用于体验界面)');
+}
+
+function clearDemo() {
+  state.friends = state.friends.filter(f => !f.demo);
+  save(); render();
+  toast('已清除演示数据');
+}
+
+/* ============================================================
+   CSV / JSON 导入导出
+   ============================================================ */
+function csvEscape(v) {
+  const s = String(v == null ? '' : v);
+  return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+
+function exportFriendsCsv() {
+  const rows = [['别名', '平台', '平台ID', '排位', '分段', 'RP', '总击杀', '总伤害', '总胜场', 'K/D', '等级', '更新时间']];
+  for (const f of state.friends) {
+    const s = latestSnap(f);
+    rows.push([
+      f.alias, PLATFORMS[f.platform] || f.platform, f.uid,
+      s ? s.rankName : '', s ? s.rankDiv : '', s && s.rankScore != null ? s.rankScore : '',
+      s ? s.kills : '', s ? s.damage : '', s ? s.wins : '', s ? s.kd : '', s ? s.level : '',
+      f.updatedAt ? fmtTime(f.updatedAt) : ''
+    ]);
+  }
+  const csv = '﻿' + rows.map(r => r.map(csvEscape).join(',')).join('\n');
+  downloadFile('apex-队友列表.csv', csv, 'text/csv;charset=utf-8');
+}
+
+function importFriendsCsv(text) {
+  const lines = text.replace(/^﻿/, '').split(/\r?\n/).filter(l => l.trim());
+  if (!lines.length) return 0;
+  // 简单 CSV 解析
+  const parsed = lines.map(line => {
+    const out = [];
+    let cur = '', inQ = false;
+    for (let i = 0; i < line.length; i++) {
+      const c = line[i];
+      if (inQ) {
+        if (c === '"' && line[i + 1] === '"') { cur += '"'; i++; }
+        else if (c === '"') inQ = false;
+        else cur += c;
+      } else if (c === '"') inQ = true;
+      else if (c === ',') { out.push(cur); cur = ''; }
+      else cur += c;
+    }
+    out.push(cur);
+    return out.map(v => v.trim());
+  });
+  const platKeys = Object.keys(PLATFORMS);
+  let added = 0;
+  for (const row of parsed) {
+    const alias = row[0], platform = row[1], pUid = row[2];
+    if (!pUid) continue;
+    const platKey = platKeys.includes(platform) ? platform
+      : Object.keys(PLATFORMS).find(k => PLATFORMS[k].toLowerCase() === String(platform).toLowerCase());
+    if (!platKey) continue; // 无法识别平台名的列(如表头)跳过
+    if (state.friends.some(f => f.uid.toLowerCase() === pUid.toLowerCase() && f.platform === platKey)) continue;
+    state.friends.push({
+      id: genId(), alias: alias || pUid, platform: platKey, uid: pUid,
+      snapshots: [], updatedAt: null, error: null, loading: false, demo: false
+    });
+    added++;
+  }
+  save(); render();
+  toast(`已导入 ${added} 位队友`);
+}
+
+function exportJson() {
+  downloadFile('apex-小队追踪-备份.json', JSON.stringify(state, null, 2), 'application/json');
+}
+function importJson(text) {
+  const obj = JSON.parse(text);
+  if (!obj || !Array.isArray(obj.friends)) throw new Error('备份格式不正确');
+  state = Object.assign(state, obj);
+  state.settings = Object.assign({ proxy: '', ttlMinutes: 10, dataSource: 'mozambique' }, obj.settings || {});
+  state.friends = obj.friends;
+  syncSettingsForm();
+  save(); render();
+}
+
+function downloadFile(name, content, mime) {
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 300);
+}
+
+/* ============================================================
+   渲染
+   ============================================================ */
+function filteredFriends() {
+  const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+  const pf = document.getElementById('platformFilter').value;
+  return state.friends.filter(f => {
+    if (pf && f.platform !== pf) return false;
+    if (q && !(f.alias.toLowerCase().includes(q) || f.uid.toLowerCase().includes(q))) return false;
+    return true;
+  });
+}
+
+function sortedFriends() {
+  const key = document.getElementById('sortSelect').value;
+  const arr = filteredFriends().slice();
+  const val = f => {
+    const s = latestSnap(f);
+    switch (key) {
+      case 'kd':     return s && s.kd != null ? s.kd : -1;
+      case 'kills':  return s ? (s.kills ?? -1) : -1;
+      case 'damage': return s ? (s.damage ?? -1) : -1;
+      case 'wins':   return s ? (s.wins ?? -1) : -1;
+      case 'level':  return s ? (s.level ?? -1) : -1;
+      default: { // rank
+        if (!s) return -1;
+        const t = tierFor(s.rankName);
+        return (t ? RANK_TIERS.indexOf(t) : -1) * 1e6 + (s.rankScore || 0);
+      }
+    }
+  };
+  arr.sort((a, b) => val(b) - val(a));
+  return arr;
+}
+
+function render() {
+  const friends = state.friends;
+
+  /* 顶部 banner */
+  const banner = document.getElementById('setupBanner');
+  const noKey = !state.apiKey;
+  if (noKey) {
+    banner.classList.remove('hidden');
+    if (friends.length) banner.style.opacity = '.72';
+    else banner.style.opacity = '1';
+  } else {
+    banner.classList.add('hidden');
+  }
+
+  /* 工具栏可用性 */
+  document.getElementById('refreshAllBtn').disabled = !friends.length;
+
+  renderSummary();
+  renderRoster();
+  renderBoard();
+  document.getElementById('rosterCount').textContent = friends.length ? `${filteredFriends().length} / ${friends.length} 位` : '';
+}
+
+function renderSummary() {
+  const el = document.getElementById('summary');
+  const friends = state.friends;
+  if (!friends.length) { el.innerHTML = ''; return; }
+  const snaps = friends.map(latestSnap).filter(Boolean);
+  const sum = (key, dflt) => snaps.reduce((a, s) => a + (s[key] != null ? s[key] : dflt), 0);
+
+  let best = null;
+  for (const s of snaps) {
+    const t = tierFor(s.rankName);
+    const o = (t ? RANK_TIERS.indexOf(t) : -1);
+    const v = o * 1e6 + (s.rankScore || 0);
+    if (!best || v > best.v) best = { v, s, t };
+  }
+
+  const avgKd = snaps.length ? (sum('kd', 0) / snaps.length) : 0;
+  const bestName = best && best.s.rankName
+    ? `${best.s.rankName}${best.s.rankDiv ? ' ' + (ROMAN[Number(best.s.rankDiv)] || best.s.rankDiv) : ''}`
+    : '—';
+
+  el.innerHTML = `
+    <div class="sum-card hl"><div class="lab">队友</div><div class="val">${friends.length}<span class="unit"> 人</span></div></div>
+    <div class="sum-card hl"><div class="lab">最高段位</div><div class="val" style="color:${best && best.t ? best.t.color : 'var(--ink)'};font-size:17px">${esc(bestName)}</div></div>
+    <div class="sum-card"><div class="lab">总击杀</div><div class="val">${compact(sum('kills', 0))}</div></div>
+    <div class="sum-card"><div class="lab">总伤害</div><div class="val">${compact(sum('damage', 0))}</div></div>
+    <div class="sum-card"><div class="lab">平均 K/D</div><div class="val">${avgKd ? avgKd.toFixed(2) : '—'}</div></div>
+    <div class="sum-card"><div class="lab">总胜场</div><div class="val">${compact(sum('wins', 0))}</div></div>`;
+}
+
+function renderRoster() {
+  const el = document.getElementById('roster');
+  const list = sortedFriends();
+  if (!state.friends.length) {
+    el.innerHTML = `
+      <div style="grid-column:1/-1;background:var(--panel);border:1px dashed var(--line);border-radius:var(--radius);padding:48px 24px;text-align:center">
+        <div style="font-family:var(--disp);font-size:19px;font-weight:600;color:var(--ink)">小队还是空的</div>
+        <div style="color:var(--ink-faint);margin-top:6px">点击「添加队友」输入平台 ID,或先载入演示数据看看效果。</div>
+        <div style="margin-top:18px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+          <button class="btn primary" onclick="document.getElementById('addFriendBtn').click()">＋ 添加队友</button>
+          <button class="btn ghost" onclick="loadDemo()">载入演示数据</button>
+        </div>
+      </div>`;
+    return;
+  }
+  if (!list.length) {
+    el.innerHTML = `<div style="grid-column:1/-1;color:var(--ink-faint);text-align:center;padding:30px;background:var(--panel);border:1px dashed var(--line);border-radius:var(--radius)">没有匹配的队友,换个搜索词试试。</div>`;
+    return;
+  }
+  el.innerHTML = list.map(cardHTML).join('');
+}
+
+function cardHTML(f) {
+  const s = latestSnap(f);
+  const color = tierColor(s && s.rankName);
+  const platLabel = PLATFORMS[f.platform] || f.platform;
+  const initial = (f.alias || f.uid || '?').slice(0, 1).toUpperCase();
+  const avatar = f.avatarUrl
+    ? `<div class="avatar"><img src="${esc(f.avatarUrl)}" alt="" loading="lazy" onerror="this.remove();this.nextElementSibling.classList.remove('hidden')"><span class="init hidden">${esc(initial)}</span></div>`
+    : `<div class="avatar init"><span class="init">${esc(initial)}</span></div>`;
+
+  let rankZone;
+  if (!s) {
+    rankZone = `<div class="rank-zone"><div style="color:var(--ink-faint);font-size:13px;flex:1">尚未获取数据<br><span style="font-size:11.5px">点击右侧刷新按钮拉取战绩</span></div></div>`;
+  } else if (!s.rankName) {
+    rankZone = `<div class="rank-zone" style="--tier:${color}"><div class="rank-emblem"><span class="rf" style="color:var(--ink-faint)">?</span></div>
+      <div class="rank-info"><div class="unranked">暂无排位数据</div>
+      <div class="rank-rp"><span class="rp-num" style="color:var(--ink-dim)">未打排位或隐私设置受限</span></div></div></div>`;
+  } else {
+    const rpNum = s.rankScore != null ? fmt(s.rankScore) : '—';
+    const roman = s.rankDiv ? (ROMAN[Number(s.rankDiv)] || s.rankDiv) : '';
+    const delta = deltaOf(f);
+    let deltaChip = '';
+    if (delta != null) {
+      const cls = delta > 0 ? 'up' : delta < 0 ? 'down' : 'flat';
+      const arrow = delta > 0 ? '▲' : delta < 0 ? '▼' : '—';
+      const label = delta > 0 ? '+' + fmt(delta) : fmt(delta);
+      deltaChip = `<span class="delta ${cls}">${arrow} ${label} RP</span>`;
+    }
+    const emblem = s.rankImg
+      ? `<div class="rank-emblem"><img src="${esc(s.rankImg)}" alt="" onerror="this.style.display='none'"><span class="rf">${esc((s.rankName||'?').slice(0,1))}</span></div>`
+      : `<div class="rank-emblem"><span class="rf">${esc((s.rankName||'?').slice(0,1))}</span></div>`;
+    rankZone = `<div class="rank-zone" style="--tier:${color}">${emblem}
+      <div class="rank-info">
+        <div class="rank-name">${esc(s.rankName)}${roman ? ' <span class="div">' + roman + '</span>' : ''}</div>
+        <div class="rank-rp"><span class="rp-num">${rpNum}</span> RP ${deltaChip}</div>
+      </div></div>`;
+  }
+
+  const series = rpSeries(f).map(p => p.v);
+  const spark = series.length >= 2 ? sparkline(series, color) : '';
+
+  const s6 = s ? [
+    { k: '总击杀', v: fmt(s.kills) },
+    { k: 'K/D 比', v: s.kd != null ? s.kd.toFixed(2) : '—', hot: s.kd >= 2 },
+    { k: '总伤害', v: compact(s.damage) },
+    { k: '胜场', v: fmt(s.wins) },
+    { k: '等级', v: s.level != null ? fmt(s.level) : '—' },
+    { k: '场均击杀', v: s.kpm != null ? s.kpm.toFixed(2) : '—' }
+  ] : [];
+
+  return `<article class="card${f.loading ? ' loading' : ''}${f.error ? ' error' : ''}" data-id="${f.id}" style="--tier:${color}">
+    <div class="tier-ribbon"></div>
+    <div class="card-head">
+      ${avatar}
+      <div class="who">
+        <div class="alias">${esc(f.alias)}${f.demo ? '<span class="demo-tag">演示</span>' : ''}</div>
+        <div class="uid">@${esc(f.uid)}</div>
+      </div>
+      <span class="plat-tag">${esc(platLabel)}</span>
+      <div class="card-actions">
+        <button class="mini-btn" data-action="refresh" title="强制刷新" ${f.loading ? 'disabled' : ''}>${f.loading
+          ? '<svg class="spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M21 12a9 9 0 1 1-2.64-6.36"/></svg>'
+          : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>'}</button>
+        <button class="mini-btn danger" data-action="remove" title="移除" aria-label="移除"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      </div>
+    </div>
+    ${rankZone}
+    ${spark ? `<div class="spark-wrap">${spark}</div>` : ''}
+    ${s6.length ? `<div class="stats-grid">${s6.map(x => `<div class="stat${x.hot ? ' hot' : ''}"><div class="k">${x.k}</div><div class="v">${esc(x.v)}</div></div>`).join('')}</div>` : ''}
+    <div class="card-foot">
+      ${f.error ? `<div class="err-msg" title="${esc(f.error)}">⚠ ${esc(f.error)}</div>`
+                 : `<div class="updated">上次更新 ${f.updatedAt ? fmtAge(f.updatedAt) : '—'}${f.expiryDate ? ' · API 缓存至 ' + fmtTime(new Date(f.expiryDate)) : ''}</div>`}
+    </div>
+  </article>`;
+}
+
+/* ---------- 排行榜 ---------- */
+let boardSort = { key: 'rank', dir: -1 };
+const BOARD_COLS = [
+  { key: 'rank',   label: '排位',   align: 'left' },
+  { key: 'rp',     label: 'RP',     align: 'right' },
+  { key: 'kd',     label: 'K/D',    align: 'right' },
+  { key: 'kills',  label: '击杀',   align: 'right' },
+  { key: 'damage', label: '伤害',   align: 'right' },
+  { key: 'wins',   label: '胜场',   align: 'right' },
+  { key: 'level',  label: '等级',   align: 'right' }
+];
+function boardVal(f, key) {
+  const s = latestSnap(f);
+  switch (key) {
+    case 'rp':     return s && s.rankScore != null ? s.rankScore : -1;
+    case 'kd':     return s && s.kd != null ? s.kd : -1;
+    case 'kills':  return s ? (s.kills ?? -1) : -1;
+    case 'damage': return s ? (s.damage ?? -1) : -1;
+    case 'wins':   return s ? (s.wins ?? -1) : -1;
+    case 'level':  return s ? (s.level ?? -1) : -1;
+    case 'rank':
+    default: {
+      if (!s) return -1;
+      const t = tierFor(s.rankName);
+      return (t ? RANK_TIERS.indexOf(t) : -1) * 1e6 + (s.rankScore || 0);
+    }
+  }
+}
+function renderBoard() {
+  const table = document.getElementById('boardTable');
+  const friends = state.friends;
+  if (!friends.length) {
+    table.innerHTML = `<tbody><tr><td colspan="8"><div class="empty-board">添加队友后,这里会按战力自动排行。</div></td></tr></tbody>`;
+    return;
+  }
+  const rows = friends.slice().sort((a, b) => {
+    const d = boardVal(b, boardSort.key) - boardVal(a, boardSort.key);
+    return d || boardVal(b, 'rank') - boardVal(a, 'rank');
+  });
+
+  const thead = `<thead><tr>
+    <th>#</th>
+    ${BOARD_COLS.map(c => {
+      const active = boardSort.key === c.key;
+      return `<th data-sort="${c.key}" style="text-align:${c.align}">${c.label} ${active ? `<span class="arr">${boardSort.dir > 0 ? '▲' : '▼'}</span>` : ''}</th>`;
+    }).join('')}
+  </tr></thead>`;
+
+  const tbody = `<tbody>${rows.map((f, i) => {
+    const s = latestSnap(f);
+    const t = tierFor(s && s.rankName);
+    const color = t ? t.color : '#6B7280';
+    const rankCell = s && s.rankName
+      ? `${s.rankName}${s.rankDiv ? ' ' + (ROMAN[Number(s.rankDiv)] || s.rankDiv) : ''}`
+      : '未获取';
+    return `<tr>
+      <td><div class="rank-cell"><span class="pos">${i + 1}</span><span class="nm">${esc(f.alias)}</span>
+        <span class="plat-tag" style="font-size:9.5px">${esc(PLATFORMS[f.platform] || f.platform)}</span>
+        <span class="tier-chip" style="--tier:${color}">${esc(rankCell)}</span></div></td>
+      <td>${s && s.rankScore != null ? fmt(s.rankScore) : '—'}</td>
+      <td>${s && s.kd != null ? s.kd.toFixed(2) : '—'}</td>
+      <td>${s ? fmt(s.kills) : '—'}</td>
+      <td>${s ? compact(s.damage) : '—'}</td>
+      <td>${s ? fmt(s.wins) : '—'}</td>
+      <td>${s && s.level != null ? fmt(s.level) : '—'}</td>
+    </tr>`;
+  }).join('')}</tbody>`;
+
+  table.innerHTML = thead + tbody;
+}
+
+/* ============================================================
+   事件绑定
+   ============================================================ */
+function syncSettingsForm() {
+  document.getElementById('setKey').value = state.apiKey || '';
+  document.getElementById('setProxy').value = state.settings.proxy || '';
+  document.getElementById('setTtl').value = String(state.settings.ttlMinutes || 10);
+  document.getElementById('setSource').value = currentSource();
+  applySourceUI();
+}
+
+/* 根据当前数据源刷新各处提示文案与链接 */
+function applySourceUI() {
+  const src = DATA_SOURCES[currentSource()];
+  const keyInput = document.getElementById('keyInput');
+  if (keyInput) keyInput.placeholder = src.keyLabel + '…';
+  const keyLink = document.getElementById('keyLink');
+  if (keyLink) { keyLink.href = src.keyUrl; keyLink.textContent = '获取免费 Key ↗'; }
+  const setupDesc = document.getElementById('setupDesc');
+  if (setupDesc) setupDesc.innerHTML = 'Apex 官方未开放战绩接口。当前数据源为 <b>' + src.label + '</b>:' + src.desc;
+  const setKeyHint = document.getElementById('setKeyHint');
+  if (setKeyHint) setKeyHint.innerHTML = src.keyHint;
+  const setSourceHint = document.getElementById('setSourceHint');
+  if (setSourceHint) setSourceHint.textContent = src.desc;
+  const dotBtn = document.getElementById('apiDotBtn');
+  if (dotBtn) dotBtn.title = '数据源:' + src.label + ((state.settings.proxy || '').trim() ? ' · 已配置代理' : ' · 直连');
+}
+
+function openSettingsModal() {
+  syncSettingsForm();
+  document.getElementById('settingsModal').classList.add('open');
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+function wire() {
+  /* 顶部 */
+  document.getElementById('apiDotBtn').onclick = openSettingsModal;
+  document.getElementById('openSettingsBtn').onclick = openSettingsModal;
+
+  /* 设置 key 横幅 */
+  const keySourceSel = document.getElementById('keySource');
+  keySourceSel.value = currentSource();
+  keySourceSel.addEventListener('change', () => {
+    state.settings.dataSource = keySourceSel.value;
+    document.getElementById('setSource').value = state.settings.dataSource;
+    save(); applySourceUI();
+  });
+  document.getElementById('setSource').addEventListener('change', e => {
+    state.settings.dataSource = e.target.value;
+    keySourceSel.value = state.settings.dataSource;
+    save(); applySourceUI();
+  });
+  document.getElementById('keyForm').onsubmit = e => {
+    e.preventDefault();
+    state.settings.dataSource = keySourceSel.value;
+    document.getElementById('setSource').value = state.settings.dataSource;
+    const k = document.getElementById('keyInput').value.trim();
+    if (!k) { toast('请先粘贴 API Key', 'warn'); return; }
+    state.apiKey = k;
+    document.getElementById('setKey').value = k;
+    save(); render(); applySourceUI();
+    toast(`已保存 ${currentSourceLabel()} 的 API Key,去添加队友试试!`);
+    document.getElementById('keyInput').value = '';
+  };
+
+  /* 添加队友 */
+  document.getElementById('addFriendBtn').onclick = () => {
+    document.getElementById('addModal').classList.add('open');
+    setTimeout(() => document.getElementById('addUid').focus(), 60);
+  };
+  document.getElementById('addForm').onsubmit = e => {
+    e.preventDefault();
+    const alias = document.getElementById('addAlias').value.trim();
+    const platform = document.getElementById('addPlatform').value;
+    const pUid = document.getElementById('addUid').value.trim();
+    if (!pUid) { toast('请填写平台用户名', 'warn'); return; }
+    if (state.friends.some(f => f.platform === platform && f.uid.toLowerCase() === pUid.toLowerCase())) {
+      toast('该队友已在列表中', 'warn');
+      return;
+    }
+    const friend = {
+      id: genId(), alias: alias || pUid, platform, uid: pUid,
+      snapshots: [], updatedAt: null, error: null, loading: false, demo: false
+    };
+    state.friends.push(friend);
+    document.getElementById('addForm').reset();
+    closeModal('addModal');
+    save(); render();
+    if (state.apiKey) refreshFriend(friend, true);
+    else toast('已添加。填入 API Key 后会自动获取数据', 'warn');
+  };
+
+  /* 设置弹窗 */
+  document.getElementById('setKey').addEventListener('input', e => {
+    state.apiKey = e.target.value.trim();
+    save();
+  });
+  document.getElementById('setProxy').addEventListener('input', e => {
+    state.settings.proxy = e.target.value.trim();
+    save(); applySourceUI();
+  });
+  document.getElementById('clearProxyBtn').onclick = () => {
+    state.settings.proxy = '';
+    document.getElementById('setProxy').value = '';
+    save(); applySourceUI();
+    toast('已清空代理,恢复直连');
+  };
+  /* 连接诊断:报告各路径可达性 */
+  document.getElementById('diagBtn').onclick = async () => {
+    const out = document.getElementById('diagResult');
+    const btn = document.getElementById('diagBtn');
+    const src = currentSource();
+    const proxy = (state.settings.proxy || '').trim();
+    const base = DATA_SOURCES[src].base;
+    const probe = base.replace('https://', '');
+    out.textContent = '诊断中…\n数据源: ' + currentSourceLabel() + '\n代理: ' + (proxy || '(未配置)') + '\n' + probe + ' …';
+    btn.disabled = true;
+    const lines = [
+      '数据源: ' + currentSourceLabel(),
+      '代理: ' + (proxy || '(未配置)'),
+      ''
+    ];
+    const probes = [];
+    const localProbe = localServerProxyUrl(base);
+    if (localProbe) probes.push(['本地服务器 /proxy', localProbe]);
+    probes.push(['直连 ' + probe, base]);
+    probes.push(['中继 allorigins', RELAYS[0].url(base)]);
+    probes.push(['中继 corsproxy', RELAYS[1].url(base)]);
+    for (const [label, url] of probes) {
+      const t0 = Date.now();
+      try {
+        const res = await fetch(url, { method: 'GET' });
+        lines.push(`${label}: ✅ HTTP ${res.status} (${Date.now() - t0}ms)`);
+      } catch (e) {
+        lines.push(`${label}: ❌ ${String(e.message || e).slice(0, 46)}`);
+      }
+    }
+    lines.push('', '直连或任一中继 ✅ 即说明网络可达,问题在 Key 或玩家信息;全部 ❌ 则多为本机网络受限。');
+    out.textContent = lines.join('\n');
+    btn.disabled = false;
+  };
+  document.getElementById('setTtl').addEventListener('change', e => {
+    state.settings.ttlMinutes = Number(e.target.value) || 10;
+    save();
+  });
+  document.getElementById('testKeyBtn').onclick = async () => {
+    const handle = document.getElementById('testHandle').value.trim();
+    if (!handle) { toast('先在上方填一个用于测试的玩家 ID', 'warn'); return; }
+    if (!state.apiKey) { toast('请先填 API Key', 'warn'); return; }
+    const btn = document.getElementById('testKeyBtn');
+    btn.disabled = true;
+    try {
+      const ns = await fetchProfile({ platform: 'origin', uid: handle });
+      const rankTxt = ns.rankName ? `${ns.rankName}${ns.rankDiv ? ' ' + (ROMAN[Number(ns.rankDiv)] || ns.rankDiv) : ''} (${ns.rankScore != null ? fmt(ns.rankScore) : '—'} RP)` : '暂无排位';
+      setApiStatus(true);
+      toast(`✅ ${currentSourceLabel()} Key 有效。找到玩家「${ns.platformUser || handle}」,段位 ${rankTxt}`);
+    } catch (e) {
+      setApiStatus(false);
+      toast(`❌ ${e.message}`, 'error');
+    } finally {
+      btn.disabled = false;
+    }
+  };
+
+  /* 数据管理 */
+  document.getElementById('exportJsonBtn').onclick = exportJson;
+  document.getElementById('exportCsvBtn').onclick = exportFriendsCsv;
+  document.getElementById('importJsonBtn').onclick = () => document.getElementById('importJsonFile').click();
+  document.getElementById('importCsvBtn').onclick = () => document.getElementById('importCsvFile').click();
+  document.getElementById('importJsonFile').addEventListener('change', e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const rd = new FileReader();
+    rd.onload = () => { try { importJson(rd.result); toast('备份导入成功'); } catch (err) { toast('导入失败:' + err.message, 'error'); } };
+    rd.readAsText(file);
+    e.target.value = '';
+  });
+  document.getElementById('importCsvFile').addEventListener('change', e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const rd = new FileReader();
+    rd.onload = () => importFriendsCsv(rd.result);
+    rd.readAsText(file);
+    e.target.value = '';
+  });
+  document.getElementById('wipeBtn').onclick = () => {
+    if (!confirm('确定清空全部数据?此操作不可恢复,建议先导出备份。')) return;
+    state = { apiKey: state.apiKey, settings: state.settings, friends: [] };
+    save(); render();
+    toast('已清空全部数据');
+  };
+
+  /* 工具栏 */
+  document.getElementById('refreshAllBtn').onclick = () => refreshAll(false);
+  document.getElementById('searchInput').addEventListener('input', render);
+  document.getElementById('platformFilter').addEventListener('change', render);
+  document.getElementById('sortSelect').addEventListener('change', render);
+  document.getElementById('demoBtn').onclick = loadDemo;
+  document.getElementById('clearDemoBtn').onclick = () => { if (confirm('移除所有演示队友?')) clearDemo(); };
+
+  /* 卡片操作(事件委托) */
+  document.getElementById('roster').addEventListener('click', e => {
+    const btn = e.target.closest('[data-action]');
+    if (!btn) return;
+    const card = e.target.closest('.card');
+    const f = state.friends.find(x => x.id === card.dataset.id);
+    if (!f) return;
+    if (btn.dataset.action === 'refresh') refreshFriend(f, true);
+    if (btn.dataset.action === 'remove') {
+      if (confirm(`移除队友「${f.alias}」及其历史数据?`)) {
+        state.friends = state.friends.filter(x => x.id !== f.id);
+        save(); render();
+        toast('已移除');
+      }
+    }
+  });
+
+  /* 排行榜表头排序 */
+  document.getElementById('boardTable').addEventListener('click', e => {
+    const th = e.target.closest('th[data-sort]');
+    if (!th) return;
+    const key = th.dataset.sort;
+    if (boardSort.key === key) boardSort.dir *= -1;
+    else { boardSort = { key, dir: -1 }; }
+    renderBoard();
+  });
+
+  /* 弹窗通用关闭 */
+  document.querySelectorAll('.modal-close').forEach(b => {
+    b.onclick = () => closeModal(b.dataset.close);
+  });
+  document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+    backdrop.addEventListener('mousedown', e => {
+      if (e.target === backdrop) backdrop.classList.remove('open');
+    });
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'));
+    }
+  });
+}
+
+/* ============================================================
+   启动
+   ============================================================ */
+function init() {
+  load();
+  syncSettingsForm();
+  wire();
+  render();
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+else init();
+
+/* 调试钩子(方便外部工具/自动化访问状态,不影响正常使用) */
+window.__squad = {
+  get state() { return state; },
+  set state(v) { state = v; },
+  get sortState() { return boardSort; },
+  set sortState(v) { boardSort = v; }
+};
+</script>
+</body>
+</html>

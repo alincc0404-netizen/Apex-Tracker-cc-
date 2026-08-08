@@ -1,0 +1,32 @@
+{
+  "updatedAt": "2026-08-07",
+  "notes": "providerNames 为 Provider(bridge) 返回的英雄英文名匹配键；pageTitle 为 Apex Legends Wiki 页面标题，供 seed 下载图集。zhNameVerified=false 的中文名尚未对照游戏内简体中文核对，上线前需人工确认。",
+  "legends": [
+    { "key": "bloodhound", "providerNames": ["Bloodhound"], "pageTitle": "Bloodhound", "officialZhCnName": "寻血猎犬", "zhNameVerified": true },
+    { "key": "gibraltar", "providerNames": ["Gibraltar"], "pageTitle": "Gibraltar", "officialZhCnName": "直布罗陀", "zhNameVerified": true },
+    { "key": "lifeline", "providerNames": ["Lifeline"], "pageTitle": "Lifeline", "officialZhCnName": "命脉", "zhNameVerified": true },
+    { "key": "pathfinder", "providerNames": ["Pathfinder"], "pageTitle": "Pathfinder", "officialZhCnName": "探路者", "zhNameVerified": true },
+    { "key": "wraith", "providerNames": ["Wraith"], "pageTitle": "Wraith", "officialZhCnName": "恶灵", "zhNameVerified": true },
+    { "key": "bangalore", "providerNames": ["Bangalore"], "pageTitle": "Bangalore", "officialZhCnName": "班加罗尔", "zhNameVerified": true },
+    { "key": "caustic", "providerNames": ["Caustic"], "pageTitle": "Caustic", "officialZhCnName": "侵蚀", "zhNameVerified": true },
+    { "key": "mirage", "providerNames": ["Mirage"], "pageTitle": "Mirage", "officialZhCnName": "幻象", "zhNameVerified": true },
+    { "key": "octane", "providerNames": ["Octane"], "pageTitle": "Octane", "officialZhCnName": "动力小子", "zhNameVerified": true },
+    { "key": "wattson", "providerNames": ["Wattson"], "pageTitle": "Wattson", "officialZhCnName": "沃特森", "zhNameVerified": true },
+    { "key": "crypto", "providerNames": ["Crypto"], "pageTitle": "Crypto", "officialZhCnName": "密客", "zhNameVerified": true },
+    { "key": "revenant", "providerNames": ["Revenant"], "pageTitle": "Revenant", "officialZhCnName": "亡灵", "zhNameVerified": true },
+    { "key": "loba", "providerNames": ["Loba"], "pageTitle": "Loba", "officialZhCnName": "罗芭", "zhNameVerified": true },
+    { "key": "rampart", "providerNames": ["Rampart"], "pageTitle": "Rampart", "officialZhCnName": "兰帕特", "zhNameVerified": true },
+    { "key": "horizon", "providerNames": ["Horizon"], "pageTitle": "Horizon", "officialZhCnName": "地平线", "zhNameVerified": true },
+    { "key": "fuse", "providerNames": ["Fuse"], "pageTitle": "Fuse", "officialZhCnName": "轰哥", "zhNameVerified": true },
+    { "key": "valkyrie", "providerNames": ["Valkyrie"], "pageTitle": "Valkyrie", "officialZhCnName": "瓦尔基里", "zhNameVerified": true },
+    { "key": "seer", "providerNames": ["Seer"], "pageTitle": "Seer", "officialZhCnName": "希尔", "zhNameVerified": true },
+    { "key": "ash", "providerNames": ["Ash"], "pageTitle": "Ash", "officialZhCnName": "艾许", "zhNameVerified": true },
+    { "key": "newcastle", "providerNames": ["Newcastle"], "pageTitle": "Newcastle", "officialZhCnName": "纽卡斯尔", "zhNameVerified": true },
+    { "key": "vantage", "providerNames": ["Vantage"], "pageTitle": "Vantage", "officialZhCnName": "万蒂奇", "zhNameVerified": true },
+    { "key": "catalyst", "providerNames": ["Catalyst"], "pageTitle": "Catalyst", "officialZhCnName": "催化剂", "zhNameVerified": true },
+    { "key": "ballistic", "providerNames": ["Ballistic"], "pageTitle": "Ballistic", "officialZhCnName": "弹道", "zhNameVerified": true },
+    { "key": "conduit", "providerNames": ["Conduit"], "pageTitle": "Conduit", "officialZhCnName": "导线管", "zhNameVerified": false },
+    { "key": "alter", "providerNames": ["Alter"], "pageTitle": "Alter", "officialZhCnName": "阿尔特", "zhNameVerified": false },
+    { "key": "axle", "providerNames": ["Axle"], "pageTitle": "Axle", "officialZhCnName": null, "zhNameVerified": false }
+  ]
+}

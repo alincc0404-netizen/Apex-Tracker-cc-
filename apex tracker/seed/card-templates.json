@@ -1,0 +1,39 @@
+{
+  "updatedAt": "2026-08-07",
+  "notes": "三个内置预设布局（实施计划 §5.4）。backgroundUrl 为空时前端使用默认深色渐变背景。",
+  "templates": [
+    {
+      "id": "hero-focus",
+      "name": "英雄聚焦",
+      "layoutPreset": "hero-focus",
+      "aspectRatio": "4:5",
+      "backgroundUrl": null,
+      "colors": { "primaryText": "#F3F6F8", "secondaryText": "#929DA8", "accent": "#E3483E" },
+      "status": "enabled",
+      "sortOrder": 1,
+      "isDefault": true
+    },
+    {
+      "id": "rank-focus",
+      "name": "排位聚焦",
+      "layoutPreset": "rank-focus",
+      "aspectRatio": "4:5",
+      "backgroundUrl": null,
+      "colors": { "primaryText": "#F3F6F8", "secondaryText": "#929DA8", "accent": "#FF9D42" },
+      "status": "enabled",
+      "sortOrder": 2,
+      "isDefault": false
+    },
+    {
+      "id": "squad-grid",
+      "name": "阵容网格",
+      "layoutPreset": "squad-grid",
+      "aspectRatio": "9:16",
+      "backgroundUrl": null,
+      "colors": { "primaryText": "#F3F6F8", "secondaryText": "#929DA8", "accent": "#E3483E" },
+      "status": "enabled",
+      "sortOrder": 3,
+      "isDefault": false
+    }
+  ]
+}

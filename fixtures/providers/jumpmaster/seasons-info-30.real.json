@@ -1,0 +1,13 @@
+{
+  "_fixtureMeta": {
+    "provider": "jumpmaster",
+    "endpoint": "GET https://api.jumpmaster.xyz/seasons/Info?season=30",
+    "evidence": "VERIFIED",
+    "capturedAtUtc": "2026-08-05T08:42:00Z",
+    "auth": "none",
+    "note": "CAUTION: /seasons/Current reports Season 30 as 'Marked' (start 2026-08-05) while /seasons/Info?season=30 reports 'Overclocked' (start ~2026-05). Numbering appears offset/stale; do not rely on Info for the active season id without cross-checking Current."
+  },
+  "info": { "ID": 30, "Name": "Overclocked", "Tagline": "Stay in the red." },
+  "new": { "Legend": "Axle", "Weapon": "None", "Map": "Broken Moon" },
+  "dates": { "Start": 1778000400 }
+}

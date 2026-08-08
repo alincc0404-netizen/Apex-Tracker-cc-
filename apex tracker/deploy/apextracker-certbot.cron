@@ -1,0 +1,1 @@
+41 3 * * * root /opt/apex-tracker/renew-cert.sh >> /var/log/apex-tracker-certbot.log 2>&1

@@ -3,6 +3,7 @@ definePageMeta({ layout: 'admin-login' })
 
 const account = ref('')
 const password = ref('')
+const showPassword = ref(false)
 const error = ref('')
 const loading = ref(false)
 
@@ -14,10 +15,7 @@ async function submit() {
   loading.value = true
   error.value = ''
   try {
-    await $fetch('/api/admin/auth/login', {
-      method: 'POST',
-      body: { account: account.value, password: password.value }
-    })
+    await $fetch('/api/admin/auth/login', { method: 'POST', body: { account: account.value, password: password.value } })
     await navigateTo('/admin')
   } catch (e: any) {
     error.value = e?.data?.message ?? '登录失败，请重试'
@@ -28,42 +26,21 @@ async function submit() {
 </script>
 
 <template>
-  <div class="card card-pad login-card">
-    <h1 style="margin: 0 0 4px; font-size: 20px">ApexTracker 管理后台</h1>
-    <p class="text-secondary" style="margin: 0 0 20px; font-size: 12px">管理员登录</p>
-
+  <div class="admin-login-card card">
+    <div class="admin-login-brand"><span class="admin-mark">AT</span><div><strong>ApexTracker</strong><small>CONTROL DECK</small></div></div>
+    <div class="admin-eyebrow">RESTRICTED ACCESS</div>
+    <h1>后台登录</h1>
+    <p class="admin-login-subtitle">管理玩家绑定、同步状态与战绩资源。</p>
     <form @submit.prevent="submit">
-      <div style="margin-bottom: 14px">
-        <label class="field-label" for="account">账号</label>
-        <input id="account" v-model="account" class="input" autocomplete="username" placeholder="管理员账号" />
+      <label class="field-label" for="account">账号</label>
+      <input id="account" v-model="account" class="input" autocomplete="username" placeholder="管理员账号" />
+      <label class="field-label login-password-label" for="password">密码</label>
+      <div class="password-field">
+        <input id="password" v-model="password" :type="showPassword ? 'text' : 'password'" class="input" autocomplete="current-password" placeholder="管理员密码" />
+        <button class="password-toggle" type="button" :aria-label="showPassword ? '隐藏密码' : '显示密码'" @click="showPassword = !showPassword">{{ showPassword ? '隐藏' : '显示' }}</button>
       </div>
-      <div style="margin-bottom: 18px">
-        <label class="field-label" for="password">密码</label>
-        <input
-          id="password"
-          v-model="password"
-          type="password"
-          class="input"
-          autocomplete="current-password"
-          placeholder="密码"
-        />
-      </div>
-
-      <p v-if="error" style="color: var(--negative); font-size: 13px; margin: 0 0 12px">
-        {{ error }}
-      </p>
-
-      <button class="btn btn-primary" style="width: 100%" :disabled="loading">
-        {{ loading ? '登录中…' : '登录' }}
-      </button>
+      <p v-if="error" class="admin-login-error" role="alert">{{ error }}</p>
+      <button class="btn btn-primary admin-login-submit" :disabled="loading">{{ loading ? '登录中…' : '进入管理后台' }}</button>
     </form>
-
-    <p class="text-secondary" style="font-size: 11px; margin: 18px 0 0; line-height: 1.7">
-      账号与密码由 <code>.env</code> 的 <code>ADMIN_ACCOUNT</code> / <code>ADMIN_PASSWORD</code> 配置；未设置时默认 admin / admin123
-    </p>
   </div>
 </template>
-
-<style scoped>
-.login-card { padding: 28px 26px; }
-</style>

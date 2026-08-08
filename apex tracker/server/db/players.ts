@@ -75,13 +75,17 @@ export function createPlayer(data: NewPlayer): PlayerRow {
 
 export function updatePlayer(
   slug: string,
-  patch: { displayName?: string; isPublic?: boolean; pollingEnabled?: boolean; status?: string }
+  patch: { displayName?: string; sourceNote?: string; isPublic?: boolean; pollingEnabled?: boolean; status?: string }
 ): PlayerRow | undefined {
   const sets: string[] = []
   const vals: (string | number)[] = []
   if (patch.displayName !== undefined) {
     sets.push('display_name = ?')
     vals.push(patch.displayName)
+  }
+  if (patch.sourceNote !== undefined) {
+    sets.push('source_note = ?')
+    vals.push(patch.sourceNote)
   }
   if (patch.isPublic !== undefined) {
     sets.push('is_public = ?')

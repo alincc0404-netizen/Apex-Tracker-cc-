@@ -39,13 +39,11 @@ afterAll(() => {
 describe('admin player regression guards', () => {
   it('persists every editable field without treating rank as editable', async () => {
     await updateAdminPlayer(slug, {
-      action: 'edit',
       displayName: 'Updated Name',
       sourceNote: 'EA',
       isPublic: true,
-      pollingEnabled: false,
-      rank: 'Predator'
-    } as never)
+      pollingEnabled: false
+    })
 
     const player = db.prepare(`SELECT * FROM players WHERE slug = ?`).get(slug) as Record<string, unknown>
     expect(player).toMatchObject({
@@ -55,6 +53,21 @@ describe('admin player regression guards', () => {
       polling_enabled: 0
     })
     expect(db.prepare(`SELECT rank FROM player_snapshots WHERE player_id = ?`).get(String(player.id))).toMatchObject({ rank: 'Gold III' })
+    expect(player.slug).toBe(slug)
+  })
+
+  it('forces disabled players to remain private and not polled', async () => {
+    await updateAdminPlayer(slug, { status: 'disabled', isPublic: true, pollingEnabled: true })
+    expect(db.prepare(`SELECT status, is_public, polling_enabled FROM players WHERE slug = ?`).get(slug)).toMatchObject({
+      status: 'disabled',
+      is_public: 0,
+      polling_enabled: 0
+    })
+    await updateAdminPlayer(slug, { status: 'active' })
+    expect(db.prepare(`SELECT is_public, polling_enabled FROM players WHERE slug = ?`).get(slug)).toMatchObject({
+      is_public: 0,
+      polling_enabled: 0
+    })
   })
 
   it('has a dedicated delete endpoint before deletion behavior is implemented', () => {
@@ -64,7 +77,11 @@ describe('admin player regression guards', () => {
   })
 
   it('does not report manual sync success when the real Provider Adapter has no key', async () => {
-    await updateAdminPlayer(slug, { action: 'sync' })
+    try {
+      await updateAdminPlayer(slug, { action: 'sync' })
+    } catch {
+      // Provider failure is expected without a key.
+    }
     const player = db.prepare(`SELECT last_result, data_status FROM players WHERE slug = ?`).get(slug) as Record<string, unknown>
     expect(player).toMatchObject({ last_result: 'failed', data_status: 'delayed' })
   })

@@ -1,18 +1,11 @@
-/**
- * 轮询调度：setInterval 每 POLL_INTERVAL_MIN 分钟轮询玩家，每 5 分钟刷新地图。
- * 遵守 5 req/s：玩家间串行且间隔 300ms。首次快照仅建基线，不生成记录。
- * 真实模式（配置 API Key）启用；演示模式仅记录提示。
- */
+/** Poll active players through the same real sync service used by admin actions. */
 import { isDemoMode, POLL_INTERVAL_MIN } from '../utils/config'
-import { listPlayers, setSyncResult } from '../db/players'
-import { insertSnapshot, latestSnapshot } from '../db/stats'
-import { fetchPlayerSnapshot } from './provider'
-import { diffSnapshots } from './diff'
+import { listPlayers } from '../db/players'
+import { syncPlayerNow } from './player-sync'
 import { refreshMapRotationIfNeeded } from './maps'
 
 let started = false
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
-
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 const POLL_MS = Math.max(1, POLL_INTERVAL_MIN) * 60_000
 const MAP_MS = 5 * 60_000
 
@@ -21,7 +14,7 @@ export function startPoller(): void {
   started = true
 
   if (isDemoMode()) {
-    console.log('[poller] 演示模式（未配置 MOZAMBIQUE_API_KEY），不启用真实轮询')
+    console.log('[poller] demo mode: MOZAMBIQUE_API_KEY is not configured')
     return
   }
 
@@ -31,7 +24,6 @@ export function startPoller(): void {
   setInterval(() => {
     void refreshMapRotationIfNeeded()
   }, MAP_MS)
-  // 启动后尽快先跑一次，避免首次等待整个间隔
   setTimeout(() => {
     void refreshMapRotationIfNeeded()
   }, 3000)
@@ -39,45 +31,19 @@ export function startPoller(): void {
     void runPollCycle()
   }, 8000)
 
-  console.log(`[poller] 已启动：玩家每 ${POLL_INTERVAL_MIN} 分钟轮询，地图每 5 分钟刷新`)
+  console.log(`[poller] started: players every ${POLL_INTERVAL_MIN} minutes, maps every 5 minutes`)
 }
 
 async function runPollCycle(): Promise<void> {
-  const players = listPlayers().filter((p) => p.polling_enabled && p.status === 'active')
+  const players = listPlayers().filter((player) => player.polling_enabled && player.status === 'active')
   if (!players.length) return
-  console.log(`[poller] 开始轮询 ${players.length} 名玩家`)
-  for (const p of players) {
-    await pollOne(p.id, p.uid)
+  console.log(`[poller] syncing ${players.length} active players`)
+  for (const player of players) {
+    try {
+      await syncPlayerNow(player.id)
+    } catch {
+      // The shared service records failed status and preserves the last successful snapshot.
+    }
     await sleep(300)
   }
-}
-
-async function pollOne(playerId: string, uid: string): Promise<void> {
-  const res = await fetchPlayerSnapshot(uid)
-  if (!res.ok) {
-    setSyncResult(playerId, 'failed', 'delayed')
-    console.warn(`[poller] ${playerId}（${uid}）同步失败：${res.error.message}`)
-    return
-  }
-
-  const prev = latestSnapshot(playerId)
-  insertSnapshot({
-    playerId,
-    rank: res.data.rankName,
-    rp: res.data.rp,
-    legendKey: res.data.legendKey,
-    kills: res.data.kills,
-    damage: res.data.damage,
-    capturedAt: res.data.capturedAt,
-    providerVersion: res.data.providerVersion,
-    qualityFlags: res.data.qualityFlags
-  })
-
-  // 首次快照只建立基线；后续与最近一次快照比较
-  if (prev) {
-    const cur = latestSnapshot(playerId)
-    if (cur) diffSnapshots(prev, cur, playerId)
-  }
-
-  setSyncResult(playerId, 'success', 'normal')
 }

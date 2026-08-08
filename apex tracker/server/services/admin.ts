@@ -7,9 +7,9 @@ import {
   getPlayerByUid,
   createPlayer as dbCreatePlayer,
   updatePlayer as dbUpdatePlayer,
-  setSyncResult,
   listRecentSync
 } from '../db/players'
+import { deletePlayerBySlug } from '../db/player-lifecycle'
 import { latestSnapshot } from '../db/stats'
 import {
   listTemplates,
@@ -22,6 +22,8 @@ import { listMapAssets, listLegendAssets } from '../db/assets'
 import { db } from '../db'
 import { makeSlug, iso } from '../utils/admin-auth'
 import { resolveUid } from './provider'
+import { AdminOperationError, type AdminPlayer } from '../types/admin'
+import { isPlayerSyncing, syncPlayerNow } from './player-sync'
 
 /* ---------------- 概览 ---------------- */
 
@@ -76,26 +78,29 @@ export function getAdminOverview() {
 
 /* ---------------- 玩家管理 ---------------- */
 
-export function listAdminPlayers() {
-  return listPlayers().map((p) => {
-    const snap = latestSnapshot(p.id)
-    return {
-      slug: p.slug,
-      uid: p.uid,
-      displayName: p.display_name,
-      platform: p.platform,
-      sourceNote: p.source_note,
-      rank: snap?.rank ?? null,
-      rp: snap?.rp ?? null,
-      legendKey: snap?.legend_key ?? null,
-      isPublic: !!p.is_public,
-      pollingEnabled: !!p.polling_enabled,
-      lastSyncedAt: p.last_synced_at,
-      lastResult: p.last_result,
-      dataStatus: p.data_status,
-      status: p.status
-    }
-  })
+function toAdminPlayer(p: ReturnType<typeof getPlayerBySlug>): AdminPlayer | null {
+  if (!p) return null
+  const snap = latestSnapshot(p.id)
+  return {
+    slug: p.slug,
+    uid: p.uid,
+    displayName: p.display_name,
+    platform: 'PC',
+    sourceNote: p.source_note === 'EA' ? 'EA' : 'Steam',
+    rank: snap?.rank ?? null,
+    rp: snap?.rp ?? null,
+    legendKey: snap?.legend_key ?? null,
+    isPublic: !!p.is_public,
+    pollingEnabled: !!p.polling_enabled,
+    lastSyncedAt: p.last_synced_at,
+    lastResult: p.last_result === 'success' || p.last_result === 'failed' ? p.last_result : 'pending',
+    dataStatus: p.data_status,
+    status: p.status === 'disabled' ? 'disabled' : 'active'
+  }
+}
+
+export function listAdminPlayers(): AdminPlayer[] {
+  return listPlayers().map((p) => toAdminPlayer(p)!)
 }
 
 export async function createAdminPlayer(body: {
@@ -106,8 +111,10 @@ export async function createAdminPlayer(body: {
 }) {
   const identifier = (body?.uid ?? '').trim()
   const displayName = (body?.displayName ?? '').trim()
-  if (!identifier || !displayName) {
-    throw new Error('INVALID_PARAMS')
+  if (!identifier) throw new AdminOperationError('INVALID_PARAMS')
+  if (displayName.length < 1 || displayName.length > 40) throw new AdminOperationError('INVALID_DISPLAY_NAME')
+  if (body?.sourceNote !== undefined && body.sourceNote !== 'Steam' && body.sourceNote !== 'EA') {
+    throw new AdminOperationError('INVALID_SOURCE')
   }
   // EA/Origin 名自动解析为真实数字 UID（解析失败时按名字绑定兜底）
   const uid = (await resolveUid(identifier)) ?? identifier
@@ -118,39 +125,87 @@ export async function createAdminPlayer(body: {
   if (getPlayerBySlug(slug)) {
     throw new Error('DUPLICATE_SLUG')
   }
-  const row = dbCreatePlayer({
+  dbCreatePlayer({
     uid,
     displayName,
     slug,
     sourceNote: body?.sourceNote || 'Steam',
     isPublic: body?.isPublic ?? false
   })
-  return { player: row, resolvedUid: uid, resolved: uid !== identifier }
+  return { player: toAdminPlayer(getPlayerBySlug(slug))!, resolvedUid: uid, resolved: uid !== identifier }
 }
 
-export function updateAdminPlayer(
+export async function updateAdminPlayer(
   slug: string,
   body: {
     action?: 'sync' | 'edit' | 'toggle' | 'status'
     displayName?: string
+    sourceNote?: string
     isPublic?: boolean
     pollingEnabled?: boolean
-    status?: string
+    status?: 'active' | 'disabled'
+    rank?: string
   }
-) {
+): Promise<AdminPlayer | null> {
   const player = getPlayerBySlug(slug)
   if (!player) return null
   if (body?.action === 'sync') {
-    setSyncResult(player.id, 'success', 'normal')
-  } else {
-    dbUpdatePlayer(slug, {
-      displayName: body?.displayName,
-      isPublic: body?.isPublic,
-      pollingEnabled: body?.pollingEnabled,
-      status: body?.status
-    })
+    await syncAdminPlayer(slug)
+    return toAdminPlayer(getPlayerBySlug(slug))
   }
-  return getPlayerBySlug(slug)
+
+  const keys = Object.keys(body ?? {}).filter((key) => body[key as keyof typeof body] !== undefined)
+  const allowed = new Set(['displayName', 'sourceNote', 'isPublic', 'pollingEnabled', 'status'])
+  if (body.action === 'edit') allowed.add('action')
+  if (keys.some((key) => !allowed.has(key)) || (body.action && body.action !== 'edit' && body.action !== 'status' && body.action !== 'toggle')) {
+    throw new AdminOperationError('INVALID_PARAMS')
+  }
+  if (body.displayName !== undefined) {
+    const displayName = body.displayName.trim()
+    if (displayName.length < 1 || displayName.length > 40) throw new AdminOperationError('INVALID_DISPLAY_NAME')
+    body.displayName = displayName
+  }
+  if (body.sourceNote !== undefined && body.sourceNote !== 'Steam' && body.sourceNote !== 'EA') {
+    throw new AdminOperationError('INVALID_SOURCE')
+  }
+  for (const key of ['isPublic', 'pollingEnabled'] as const) {
+    if (body[key] !== undefined && typeof body[key] !== 'boolean') throw new AdminOperationError('INVALID_PARAMS')
+  }
+  if (body.status !== undefined && body.status !== 'active' && body.status !== 'disabled') {
+    throw new AdminOperationError('INVALID_PARAMS')
+  }
+  const status = body.status ?? player.status
+  dbUpdatePlayer(slug, {
+    displayName: body.displayName,
+    sourceNote: body.sourceNote,
+    isPublic: status === 'disabled' ? false : body.isPublic,
+    pollingEnabled: status === 'disabled' ? false : body.pollingEnabled,
+    status
+  })
+  return toAdminPlayer(getPlayerBySlug(slug))
+}
+
+export async function syncAdminPlayer(slug: string) {
+  const player = getPlayerBySlug(slug)
+  if (!player) throw new AdminOperationError('PLAYER_NOT_FOUND')
+  if (isPlayerSyncing(player.id)) throw new AdminOperationError('SYNC_IN_PROGRESS')
+  const summary = await syncPlayerNow(player.id)
+  return { summary, player: toAdminPlayer(getPlayerBySlug(slug)) }
+}
+
+export function deleteAdminPlayer(slug: string, confirmDisplayName: string) {
+  const player = getPlayerBySlug(slug)
+  if (!player) throw new AdminOperationError('PLAYER_NOT_FOUND')
+  if (isPlayerSyncing(player.id)) throw new AdminOperationError('DELETE_IN_PROGRESS')
+  try {
+    return deletePlayerBySlug(slug, confirmDisplayName)
+  } catch (error) {
+    const code = error instanceof Error ? error.message : 'DELETE_FAILED'
+    if (code === 'PLAYER_NOT_FOUND' || code === 'DELETE_CONFIRMATION_MISMATCH') {
+      throw new AdminOperationError(code)
+    }
+    throw new AdminOperationError('DELETE_FAILED', '删除失败，数据已回滚', error)
+  }
 }
 
 /* ---------------- 资源（只读） ---------------- */

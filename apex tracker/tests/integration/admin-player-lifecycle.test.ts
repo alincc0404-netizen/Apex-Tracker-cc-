@@ -116,6 +116,21 @@ describe('admin player lifecycle', () => {
     await first
   })
 
+  it('preserves the latest successful timestamp and snapshot after provider failure', async () => {
+    const before = db.prepare(`SELECT last_synced_at FROM players WHERE slug = ?`).get(slug) as { last_synced_at: string | null }
+    const snapshotBefore = Number((db.prepare(`SELECT COUNT(*) AS n FROM player_snapshots WHERE player_id = (SELECT id FROM players WHERE slug = ?)`).get(slug) as { n: number }).n)
+    vi.mocked(provider.fetchPlayerSnapshot).mockResolvedValueOnce({
+      ok: false,
+      error: { code: 'NO_KEY', message: 'fixture provider failure' }
+    })
+
+    await expect(admin.syncAdminPlayer(slug)).rejects.toMatchObject({ code: 'PROVIDER_SYNC_FAILED' })
+
+    const after = db.prepare(`SELECT last_synced_at, last_result, data_status FROM players WHERE slug = ?`).get(slug)
+    expect(after).toMatchObject({ last_synced_at: before.last_synced_at, last_result: 'failed', data_status: 'delayed' })
+    expect(db.prepare(`SELECT COUNT(*) AS n FROM player_snapshots WHERE player_id = (SELECT id FROM players WHERE slug = ?)`).get(slug)).toMatchObject({ n: snapshotBefore })
+  })
+
   it('rejects a mismatched delete without changing data', () => {
     const player = db.prepare(`SELECT id FROM players WHERE slug = ?`).get(slug) as { id: string }
     const before = relatedCounts(player.id)

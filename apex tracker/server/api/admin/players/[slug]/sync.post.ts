@@ -1,6 +1,6 @@
-import { requireAdmin } from '../../../utils/admin-auth'
-import { adminHttpError } from '../../../utils/admin-errors'
-import { syncAdminPlayer } from '../../../services/admin'
+import { requireAdmin } from '../../../../utils/admin-auth'
+import { adminHttpError } from '../../../../utils/admin-errors'
+import { syncAdminPlayer } from '../../../../services/admin'
 
 export default defineEventHandler(async (event) => {
   requireAdmin(event)

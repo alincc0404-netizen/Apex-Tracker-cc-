@@ -107,10 +107,18 @@ export function updatePlayer(
 }
 
 export function setSyncResult(id: string, result: 'success' | 'failed', dataStatus?: string): void {
-  db.prepare(`UPDATE players SET last_synced_at = ?, last_result = ?, data_status = ? WHERE id = ?`).run(
-    new Date().toISOString(),
+  if (result === 'success') {
+    db.prepare(`UPDATE players SET last_synced_at = ?, last_result = ?, data_status = ? WHERE id = ?`).run(
+      new Date().toISOString(),
+      result,
+      dataStatus ?? 'normal',
+      id
+    )
+    return
+  }
+  db.prepare(`UPDATE players SET last_result = ?, data_status = ? WHERE id = ?`).run(
     result,
-    dataStatus ?? (result === 'success' ? 'normal' : 'delayed'),
+    dataStatus ?? 'delayed',
     id
   )
 }

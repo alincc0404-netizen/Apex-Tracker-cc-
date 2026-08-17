@@ -20,10 +20,10 @@ export default defineNuxtConfig({
         { name: 'theme-color', content: '#07090d' }
       ],
       link: [
-        { rel: 'icon', href: '/assets/brand/favicon.ico' },
-        { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/assets/brand/icon-32.png' },
-        { rel: 'apple-touch-icon', sizes: '180x180', href: '/assets/brand/icon-180.png' },
-        { rel: 'manifest', href: '/assets/brand/site.webmanifest' }
+        { rel: 'icon', href: '/assets/brand/favicon.ico?v=20260817' },
+        { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/assets/brand/icon-32.png?v=20260817' },
+        { rel: 'apple-touch-icon', sizes: '180x180', href: '/assets/brand/icon-180.png?v=20260817' },
+        { rel: 'manifest', href: '/assets/brand/site.webmanifest?v=20260817' }
       ]
     }
   }
